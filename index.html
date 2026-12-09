@@ -22,25 +22,22 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radi
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(1200px 700px at 85% -10%,rgba(255,255,255,.18),transparent 60%),radial-gradient(900px 600px at -10% 110%,var(--bg2),transparent 70%);transition:background .9s}
 .art{position:fixed;inset:-12%;z-index:0;pointer-events:none;transform:scale(calc(1 + var(--lvl,0)*.07));transition:transform .12s linear;will-change:transform;contain:strict}
-.art i{position:absolute;inset:0;background:center/cover;filter:blur(10px) saturate(1.2) brightness(.82);transform:scale(1.15);opacity:0;transition:opacity .55s ease;will-change:transform,opacity;backface-visibility:hidden;animation:drift 16s ease-in-out infinite alternate}
-.art i:nth-child(2){animation-duration:19s;animation-direction:alternate-reverse}
-.art i.on{opacity:1}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);opacity:0;transition:opacity .55s ease;will-change:transform,opacity;animation:drift 22s ease-in-out infinite alternate}
+.art canvas:nth-child(2){animation-duration:26s;animation-direction:alternate-reverse}
+.art canvas.on{opacity:1}
 @keyframes drift{0%{transform:translate(-5%,3%) scale(1.2) rotate(-5deg)}35%{transform:translate(4%,-2%) scale(1.38) rotate(3deg)}70%{transform:translate(-2%,-4%) scale(1.28) rotate(7deg)}100%{transform:translate(5%,4%) scale(1.45) rotate(-2deg)}}
 .art:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.12),rgba(0,0,0,.5));opacity:1}
 .glow{position:fixed;inset:0;z-index:0;pointer-events:none;will-change:opacity;background:radial-gradient(60% 50% at 50% 60%,rgba(255,255,255,.10),transparent 70%);opacity:calc(var(--lvl,0)*1.6);transition:opacity .15s}
-.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grain{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 main{position:relative;z-index:1}
 .view{display:none}.view.on{display:block}
-@media (hover:none),(max-width:760px){
-  .grain{display:none}
-  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .art i{filter:blur(9px) brightness(.8)}
-}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav{background:rgba(20,12,9,.82)!important}.credit{background:rgba(20,12,9,.6)}.last{background:rgba(20,12,9,.6)!important}.pp{background:rgba(0,0,0,.72)!important}.ypick{background:rgba(10,6,4,.82)!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="bgfx"></div><div class="art" aria-hidden="true"><i></i><i></i></div><div class="glow"></div><div class="grain"></div>
+<div class="bgfx"></div><div class="art" aria-hidden="true"><canvas width="360" height="360"></canvas><canvas width="360" height="360"></canvas></div><div class="glow"></div><div class="grain"></div>
 <main>
 
 <!-- ============ INÍCIO ============ -->
@@ -168,7 +165,7 @@ img.ld{opacity:1!important}
 .bar b{position:absolute;top:12px;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transform:scale(.4);transition:transform .15s}
 .bar:hover:before,.bar:hover i,.bar.drag:before,.bar.drag i{top:9px;height:6px}.bar:hover b,.bar.drag b{transform:scale(1)}
 .card.play .bar,.card.paused .bar{opacity:1;pointer-events:auto}
-.cov:after{content:"";position:absolute;z-index:0;inset:-2px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .4s;box-shadow:0 0 0 3px var(--acc),0 0 calc(14px + var(--lvl,0)*60px) calc(var(--lvl,0)*8px) var(--acc)}
+.cov:after{content:"";position:absolute;z-index:0;inset:-2px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .4s;box-shadow:0 0 0 3px var(--acc),0 0 34px 4px var(--acc)}
 .card.play .cov:after{opacity:1}
 .card.play .cov img{transform:scale(calc(1 + var(--lvl,0)*.03));transition:opacity .4s}
 .eq{position:absolute;z-index:3;left:10px;top:10px;display:flex;gap:3px;align-items:flex-end;height:26px;padding:5px 7px;border-radius:9px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
@@ -511,14 +508,17 @@ function homeArt(){clearInterval(homeT);const pick=()=>{const pool=SONGS.filter(
   pick();homeT=setInterval(pick,9000)}
 /* fundo com a capa da música que está tocando, desfocada */
 let bgOn=0,bgId=null;
-function setBg(i){const id=SONGS[i][5];if(!id||id===bgId)return;bgId=id;getMeta(id).then(m=>{const u=m.big||m.cover;if(!u)return;const L=document.querySelectorAll('.art i');const nx=L[1-bgOn];
-  const im=new Image();im.onload=()=>{nx.style.backgroundImage=`url("${u}")`;nx.classList.add('on');L[bgOn].classList.remove('on');bgOn=1-bgOn;document.body.classList.add('hasart')};im.src=u}).catch(()=>{})}
-function clearBg(){bgId=null;document.querySelectorAll('.art i').forEach(x=>x.classList.remove('on'));document.body.classList.remove('hasart')}
+function paintBg(cv,im){const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+  const hasF='filter' in c;if(hasF){c.filter='blur(3px) saturate(1.2) brightness(.82)';c.drawImage(im,-8,-8,W+16,H+16);c.filter='none'}
+  else{const t=document.createElement('canvas');t.width=t.height=40;t.getContext('2d').drawImage(im,0,0,40,40);c.imageSmoothingQuality='high';c.drawImage(t,0,0,W,H);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,W,H)}}
+function setBg(i){const id=SONGS[i][5];if(!id||id===bgId)return;bgId=id;getMeta(id).then(m=>{const u=m.big||m.cover;if(!u)return;const L=document.querySelectorAll('.art canvas');const nx=L[1-bgOn];
+  const im=new Image();im.onload=()=>{paintBg(nx,im);nx.classList.add('on');L[bgOn].classList.remove('on');bgOn=1-bgOn;document.body.classList.add('hasart')};im.src=u}).catch(()=>{})}
+function clearBg(){bgId=null;document.querySelectorAll('.art canvas').forEach(x=>x.classList.remove('on'));document.body.classList.remove('hasart')}
 
 /* animação: barra de progresso, equalizador e brilho seguem o som */
 let idle=false;
 const ART_=document.querySelector('.art'),GLOW_=document.querySelector('.glow');function setLvl(v){ART_.style.setProperty('--lvl',v);GLOW_.style.setProperty('--lvl',v)}
-function loop(){requestAnimationFrame(loop);if(!cur_||!ctx){if(!idle){idle=true;setLvl(0)}return}idle=false;const c=cur_;const el=document.querySelector(`.card[data-i="${c.i}"]`);if(!el)return;
+let lastF=0;function loop(ts){requestAnimationFrame(loop);if(document.hidden||ts-lastF<33)return;lastF=ts;if(!cur_||!ctx){if(!idle){idle=true;setLvl(0)}return}idle=false;const c=cur_;const el=document.querySelector(`.card[data-i="${c.i}"]`);if(!el)return;
   const p=posOf(c)/c.o.buf.duration*100;const bar=el.querySelector('.bar');if(bar&&!bar.classList.contains('drag')){bar.querySelector('i').style.width=p+'%';bar.querySelector('b').style.left=p+'%'}
   analyser.getByteFrequencyData(fdata);let sum=0;el.querySelectorAll('.eq i').forEach((x,k)=>{const v=fdata[[1,3,5,8,12][k]]/255;sum+=v;x.style.transform=`scaleY(${(.15+v*.85).toFixed(3)})`});
   const lv=(sum/5).toFixed(3);el.style.setProperty('--lvl',lv);setLvl(lv)}
