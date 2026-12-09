@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uma Por Ano — Música Brasileira</title>
+<meta name="description" content="Escolha uma música brasileira por ano, de 1970 a 2025. Ouça as prévias, escolha a sua e monte a trilha sonora da sua vida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festa de vitrola, quente e brincalhona, mas com acabamento de capa de disco.
+   IDEA: um dial de rádio que atravessa as décadas; cada década pinta a sala de uma cor.
+   PICTURE: os discos do ano saindo da capa, o vinil girando quando toca.
+   COLOUR and TYPE: campo chapado por década (terracota, magenta, turquesa, lima, violeta, ouro) + Shrikhand e DM Sans.
+   LAYOUT: ano enorme no topo, grade de 10 capas, dial fixo embaixo. */
+:root{--bg:#c2461f;--bg2:#8f2f12;--ink:#fff8ee;--card:#1b1310;--acc:#ffd23f;--muted:rgba(255,248,238,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;transition:background .9s ease}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(1200px 700px at 85% -10%,rgba(255,255,255,.18),transparent 60%),radial-gradient(900px 600px at -10% 110%,var(--bg2),transparent 70%);transition:background .9s}
+.art{position:fixed;inset:-12%;z-index:0;pointer-events:none;transform:scale(calc(1 + var(--lvl,0)*.07));transition:transform .12s linear;will-change:transform;contain:strict}
+.art i{position:absolute;inset:0;background:center/cover;filter:blur(10px) saturate(1.2) brightness(.82);transform:scale(1.15);opacity:0;transition:opacity .55s ease;will-change:transform,opacity;backface-visibility:hidden;animation:drift 16s ease-in-out infinite alternate}
+.art i:nth-child(2){animation-duration:19s;animation-direction:alternate-reverse}
+.art i.on{opacity:1}
+@keyframes drift{0%{transform:translate(-5%,3%) scale(1.2) rotate(-5deg)}35%{transform:translate(4%,-2%) scale(1.38) rotate(3deg)}70%{transform:translate(-2%,-4%) scale(1.28) rotate(7deg)}100%{transform:translate(5%,4%) scale(1.45) rotate(-2deg)}}
+.art:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.12),rgba(0,0,0,.5));opacity:1}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;will-change:opacity;background:radial-gradient(60% 50% at 50% 60%,rgba(255,255,255,.10),transparent 70%);opacity:calc(var(--lvl,0)*1.6);transition:opacity .15s}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:1}
+.view{display:none}.view.on{display:block}
+@media (hover:none),(max-width:760px){
+  .grain{display:none}
+  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .art i{filter:blur(9px) brightness(.8)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgfx"></div><div class="art" aria-hidden="true"><i></i><i></i></div><div class="glow"></div><div class="grain"></div>
+<main>
+
+<!-- ============ INÍCIO ============ -->
+<style>
+#home{min-height:100vh;padding:clamp(24px,5vw,60px) 0 120px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100vh - 160px)}
+.logo{font-family:Shrikhand,serif;font-size:clamp(52px,9vw,118px);line-height:.92;margin:0;letter-spacing:-.01em;text-shadow:0 6px 0 rgba(0,0,0,.18)}
+.logo small{display:block;font:800 clamp(16px,2vw,20px)/1.3 "DM Sans";margin-top:18px;color:var(--muted);text-shadow:none;max-width:30ch}
+.menu{display:grid;gap:12px;margin-top:34px;max-width:420px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 22px;border-radius:16px;background:rgba(0,0,0,.22);font-weight:800;font-size:17px;transition:transform .15s,background .2s}
+.btn:hover{background:rgba(0,0,0,.34);transform:translateY(-2px)}
+.btn.big{background:var(--ink);color:var(--bg2);font-size:20px;min-height:64px}
+.btn.big:hover{background:#fff}
+.btn span{opacity:.7;font-weight:600;font-size:14px}
+.stage{position:relative;aspect-ratio:1;max-width:560px;width:100%;justify-self:center}
+.sleeve{position:absolute;inset:11% 22% 11% 0;border-radius:10px;overflow:hidden;background:#1b1310;box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12);z-index:2}
+.sleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.sleeve img.on{opacity:1}
+.sleeve:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.28),transparent 45%),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.18));pointer-events:none}
+.disc{position:absolute;inset:8% 0 8% 26%;border-radius:50%;background:repeating-radial-gradient(circle,#141010 0 2px,#221a17 2px 4px);box-shadow:0 20px 50px rgba(0,0,0,.4);animation:spin 3.2s linear infinite}
+.disc:before{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--acc);box-shadow:inset 0 0 0 6px rgba(0,0,0,.15)}
+.disc:after{content:"";position:absolute;inset:48.5%;border-radius:50%;background:#141010}
+@keyframes spin{to{transform:rotate(360deg)}}
+.saved-note{margin-top:16px;color:var(--muted);font-size:14px}
+.genbtn{display:flex;align-items:center;gap:10px;margin-top:26px;min-height:48px;padding:0 8px 0 18px;border-radius:999px;background:rgba(0,0,0,.22);font-weight:700;max-width:420px;width:100%}
+.genbtn span{color:var(--muted);font-size:14px}.genbtn b{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genbtn i{font-style:normal;font-size:13px;font-weight:800;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--bg2)}
+.menu{margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;min-height:0}.stage{max-width:360px;order:-1}}
+</style>
+<section id="home" class="view on">
+  <div class="wrap hero">
+    <div>
+      <h1 class="logo">Uma Por Ano<small>Escolha uma música brasileira de cada ano, de 1970 a 2025, e monte a trilha sonora da sua vida.</small></h1>
+      <button class="genbtn" id="bGen"><span>Gêneros</span><b id="genLbl">Todos</b><i>Mudar</i></button>
+      <div class="menu">
+        <button class="btn big" id="bStart">Começar em 1970 <span id="startHint"></span></button>
+        <button class="btn" id="bDm">Mata-mata <span>até sobrar uma</span></button>
+        <button class="btn" id="bJump">Pular para um ano <span>›</span></button>
+        <button class="btn" id="bMine">Minha trilha <span id="mineCount">0/56</span></button>
+        <button class="btn" id="bRank">Ranking da galera <span>votos</span></button>
+        <button class="btn" id="bSug">Sugerir música <span>›</span></button>
+        <button class="btn" id="bList">Ver a lista completa <span id="listCount">560 músicas</span></button>
+      </div>
+      <p class="saved-note">Clique na capa para ouvir a prévia. Suas escolhas ficam salvas neste navegador.</p>
+    </div>
+    <div class="stage" aria-hidden="true"><div class="disc"></div><div class="sleeve" id="hsleeve"><img alt="" id="hA"><img alt="" id="hB"></div></div>
+  </div>
+</section>
+
+<!-- ============ ANO ============ -->
+<style>
+#year{padding:14px 0 96px;min-height:100vh}
+.top{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.yhead{position:relative;z-index:1;margin-top:8px!important}
+.ybig{pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.22);font-weight:700;font-size:14px}
+.chip:hover{background:rgba(0,0,0,.34)}
+.chip.on{background:var(--ink);color:var(--bg2)}
+.chip{white-space:nowrap}
+.tl{display:flex;gap:8px;flex:none}.tl .chip{flex:none}
+.tr{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tr>*{flex:none}
+@media(max-width:600px){#year .top{flex-direction:column;align-items:stretch;gap:8px}
+  .tl{justify-content:flex-start}
+  .tr{justify-content:flex-start;flex-wrap:wrap}
+  .top .chip{font-size:13px;padding:0 12px;min-height:40px}.vol{min-height:40px;flex:none}
+  #year .secs{position:static}#year .pop{left:0;right:auto;top:100%;margin-top:8px}}
+.yhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 12px;flex-wrap:wrap}
+.ybig{font:400 clamp(60px,9.5vw,128px)/.9 Shrikhand;margin:0;text-shadow:0 8px 0 rgba(0,0,0,.18);display:flex}
+.ybig i{font-style:normal;display:inline-block;animation:drop .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{transform:translateY(-60%) rotate(-8deg);opacity:0}}
+.ysub{color:var(--muted);font-weight:600;max-width:34ch;margin:0 0 10px}
+.yside{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;text-align:left;margin-bottom:10px}
+.yside .ysub{margin:0;max-width:26ch}
+.last{display:none;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:16px;background:rgba(0,0,0,.32);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:left;max-width:340px}
+.last.on{display:flex;animation:lastIn .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes lastIn{from{opacity:0;transform:translateY(-12px) scale(.92)}}
+.last .lc{position:relative;width:48px;height:48px;flex:none;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.3);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.last .lc img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.last .lc .ph{display:none}
+.last small{display:block;font-size:12px;font-weight:800;color:var(--acc)}
+.last b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.last span.ar{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+@media(max-width:600px){.yside{justify-content:flex-start}}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+.card{position:relative;display:flex;flex-direction:column}
+.card.hid{visibility:hidden}
+.card.in{animation:pop .7s cubic-bezier(.2,1.3,.4,1) both}
+.card.in .cov{animation:flip .7s cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes pop{0%{opacity:0;transform:translateY(46px) scale(.82) rotate(-4deg)}60%{opacity:1}100%{transform:none}}
+@keyframes flip{0%{transform:perspective(700px) rotateY(-70deg)}100%{transform:none}}
+.hint{color:var(--muted);font-weight:700;font-size:14px;margin:-6px 0 14px;min-height:22px;transition:opacity .3s}
+.hint.off{opacity:0}
+.pp,.save{transition:opacity .4s}
+.revealing .pp{opacity:0;pointer-events:none}
+.revealing .save{opacity:.35;pointer-events:none}
+.revealing .cov{cursor:default}
+.secs{position:relative}
+.vol{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.22)}
+.vol svg{width:18px;height:18px;fill:currentColor;flex:none}
+.vol input{-webkit-appearance:none;appearance:none;width:96px;height:4px;border-radius:4px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--v,80%) 100% no-repeat,rgba(255,255,255,.3);cursor:pointer}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.vol input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+@media(max-width:600px){.vol input{width:64px}}
+.pop{position:absolute;right:0;top:52px;z-index:6;background:#1b1310;color:var(--ink);border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.4);display:none;width:250px}
+.pop.on{display:block}.pop b{display:block;font-size:14px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.o{min-height:44px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:800}.o:hover{background:rgba(255,255,255,.2)}.o.on{background:var(--acc);color:#1b1310}
+.cov{position:relative;display:block;width:100%;aspect-ratio:1;padding:0}
+.cov .vin{position:absolute;inset:4%;border-radius:50%;transition:transform .9s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.cov .rec{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 45%),repeating-radial-gradient(circle,#141010 0 2px,#221a17 2px 4px);animation:spin 2.6s linear infinite;animation-play-state:paused}
+.cov .rec:before{content:"";position:absolute;inset:33%;border-radius:50%;background:#2a201c center/cover;background-image:var(--img);box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+.cov .rec:after{content:"";position:absolute;inset:48%;border-radius:50%;background:#000}
+.cov .ph{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.35);background:var(--card)}
+.cov img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;opacity:0;box-shadow:0 22px 44px -8px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06);transition:opacity .4s}
+img.ld{opacity:1!important}
+.cov .ph{padding:12px;text-align:center;font:400 clamp(16px,1.8vw,22px)/1.1 Shrikhand;color:var(--acc)}
+.card.play .vin{transform:translateX(34%)}
+.card.play .rec{animation-play-state:running}
+.card.play .cov .ph{box-shadow:0 0 0 4px var(--acc),0 14px 30px rgba(0,0,0,.35)}
+.pp{position:absolute;z-index:2;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;backdrop-filter:blur(4px)}
+.pp svg{width:18px;height:18px;fill:#fff}
+.bar{position:absolute;z-index:3;left:10px;right:58px;bottom:18px;height:24px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s;touch-action:none}
+.bar:before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);transition:height .15s,top .15s}
+.bar i{position:absolute;left:0;top:10px;height:4px;width:0;border-radius:4px;background:var(--acc);transition:height .15s,top .15s}
+.bar b{position:absolute;top:12px;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transform:scale(.4);transition:transform .15s}
+.bar:hover:before,.bar:hover i,.bar.drag:before,.bar.drag i{top:9px;height:6px}.bar:hover b,.bar.drag b{transform:scale(1)}
+.card.play .bar,.card.paused .bar{opacity:1;pointer-events:auto}
+.cov:after{content:"";position:absolute;z-index:0;inset:-2px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .4s;box-shadow:0 0 0 3px var(--acc),0 0 calc(14px + var(--lvl,0)*60px) calc(var(--lvl,0)*8px) var(--acc)}
+.card.play .cov:after{opacity:1}
+.card.play .cov img{transform:scale(calc(1 + var(--lvl,0)*.03));transition:opacity .4s}
+.eq{position:absolute;z-index:3;left:10px;top:10px;display:flex;gap:3px;align-items:flex-end;height:26px;padding:5px 7px;border-radius:9px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
+.card.play .eq{opacity:1;transform:none}.eq i{width:3px;height:100%;border-radius:2px;background:var(--acc);transform-origin:bottom;transform:scaleY(.15)}
+.card.paused .pp svg{opacity:1}
+.meta{padding:10px 2px 0;flex:1;display:flex;flex-direction:column}
+.t{font-weight:800;font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a{color:var(--muted);font-size:14px;margin:2px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save{margin-top:auto;width:100%;min-height:44px;border-radius:12px;background:rgba(0,0,0,.24);font-weight:800;letter-spacing:.01em;transition:background .2s,transform .15s}
+.save:hover{background:var(--ink);color:var(--bg2);transform:translateY(-1px)}
+.card.picked .save{background:var(--acc);color:#1b1310}
+.card.picked .cov .ph{box-shadow:0 0 0 4px var(--acc),0 14px 30px rgba(0,0,0,.35)}
+.grid.chosen .card:not(.picked){opacity:.35;filter:grayscale(.6);transition:.4s}
+.pct{display:none;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:800;color:var(--acc)}
+.pct.on{display:flex}.pct i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18);position:relative;overflow:hidden}
+.pct i b{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:4px;transition:width .8s cubic-bezier(.2,1,.3,1)}
+.empty{grid-column:1/-1;padding:30px;border-radius:16px;background:rgba(0,0,0,.25);text-align:center;font-weight:700}
+.flag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#1b1310;font-size:11px;font-weight:800;vertical-align:2px}
+.nav{position:fixed;left:16px;bottom:16px;z-index:5;display:flex;gap:10px;padding:6px;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.nav .chip{background:rgba(255,255,255,.08)}.nav .chip:hover{background:rgba(255,255,255,.18)}
+.credit{position:fixed;right:16px;bottom:16px;z-index:5;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+.credit:hover{color:var(--ink)}
+.credit b{color:var(--ink)}
+@media(max-width:700px){
+  .nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 6px 26px;border-radius:22px;background:rgba(20,12,9,.97);box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+  .nav .chip{justify-content:center;font-size:14px}
+  .credit{left:50%;right:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:none;padding:0;font-size:11px;z-index:6;white-space:nowrap}
+  #year{padding-bottom:130px}}
+@media(max-width:980px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.t{font-size:15px}}
+</style>
+<section id="year" class="view">
+  <div class="wrap">
+    <div class="top">
+      <span class="tl"><button class="chip" id="bHome">‹ Início</button><button class="chip" id="bYears">Anos</button></span>
+      <div class="tr">
+        <label class="vol" title="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Volume"></label>
+        <span class="secs"><button class="chip" id="bSecs" aria-haspopup="true">6s por música</button>
+          <span class="pop" id="secsPop" role="menu"><b>Tempo de cada prévia</b><span class="opts"></span></span></span>
+        <button class="chip" id="bAuto" aria-pressed="true">Prévias auto</button>
+        <button class="chip" id="bReview" aria-pressed="false">Modo revisão</button>
+      </div>
+    </div>
+    <div class="yhead">
+      <h2 class="ybig" id="ybig"></h2>
+      <div class="yside"><div class="last" id="last" aria-live="polite"></div><p class="ysub" id="ysub"></p></div>
+    </div>
+    <p class="hint off" id="hint">Clique para pular a prévia · segure para pular sem som</p>
+    <div class="grid" id="grid"></div>
+    <div class="nav">
+      <button class="chip" id="bPrev">‹ Ano anterior</button>
+      <button class="chip" id="bNext">Pular este ano ›</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MINHA TRILHA / LISTA ============ -->
+<style>
+#mine,#list{padding:18px 0 140px;min-height:100vh}
+.h2{font:400 clamp(40px,7vw,80px)/1 Shrikhand;margin:18px 0 8px}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.tile{position:relative;box-shadow:0 14px 30px -6px rgba(0,0,0,.5);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.25);aspect-ratio:1;text-align:left;padding:0}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.tile .ph{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;font:400 16px/1.1 Shrikhand;color:var(--acc)}
+.tile .lbl{position:absolute;inset:auto 0 0 0;padding:26px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12px;line-height:1.25}
+.tile .yr{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 7px;font-weight:800;font-size:12px}
+.tile.empty{display:grid;place-items:center;font:400 26px Shrikhand;color:rgba(255,248,238,.35)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.dec{margin-top:34px}
+.dec h3{font:400 34px/1 Shrikhand;margin:0 0 10px}
+.ly{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(255,248,238,.18)}
+.ly>b{font:400 26px/1 Shrikhand}.song b{font-weight:800}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px}
+.song{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.25}
+.song .cv,.song .noimg{box-shadow:0 6px 14px rgba(0,0,0,.4);position:relative;width:40px;height:40px;border-radius:5px;flex:none;overflow:hidden;background:rgba(0,0,0,.3)}.song .cv img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.song .ph{display:none}
+.song small{display:block;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.copied{color:var(--acc);font-weight:800}
+</style>
+<section id="mine" class="view">
+  <div class="wrap">
+    <button class="chip bBack">‹ Início</button>
+    <h2 class="h2">Minha trilha</h2>
+    <p class="lead" id="mineLead"></p>
+    <div class="row">
+      <button class="chip on" id="bCopy">Copiar minha lista</button>
+      <button class="chip" id="bReset">Começar de novo</button>
+      <span id="copyMsg" class="copied" aria-live="polite"></span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<section id="list" class="view">
+  <div class="wrap">
+    <button class="chip bBack">‹ Início</button>
+    <h2 class="h2">A lista</h2>
+    <p class="lead">Rascunho para revisão: 10 músicas por ano, de 1970 a 2025. Cada uma foi procurada no Deezer para achar capa, prévia e a data do lançamento mais antigo que aparece lá.</p>
+    <div class="legend"><span><span class="flag" style="background:#9be7a6">✓ ano</span> o disco original no Deezer é do mesmo ano</span><span><span class="flag" style="background:#ff7a7a">Deezer: 1994</span> o Deezer tem a música num disco de um ano antes</span><span><span class="flag">conferir</span> ano a confirmar</span><span><span class="flag" style="background:#bbb">sem Deezer</span> não achei no Deezer</span></div>
+    <div id="listBody"></div>
+  </div>
+</section>
+
+<a class="credit" href="https://x.com/notlucxs" target="_blank" rel="noopener">feito por <b>@notlucxs</b></a>
+
+<!-- ============ GÊNEROS ============ -->
+<style>
+.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.gc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:800;font-size:14px;transition:background .2s,opacity .2s}
+.gc em{font-style:normal;font-weight:600;opacity:.6;font-size:12px}
+.gc.on{background:var(--acc);color:#1b1310}.gc:not(.on){opacity:.55;text-decoration:line-through}
+.gc:disabled{opacity:.25;cursor:not-allowed}
+.gfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gfoot p{margin:0;color:var(--muted);font-size:14px}
+.gwarn{color:var(--acc)!important;font-weight:800}
+</style>
+<div class="ypick" id="genpick" role="dialog" aria-label="Escolher gêneros"><div class="ybox">
+  <h3>Gêneros <button id="gclose">Pronto</button></h3>
+  <p style="margin:0 0 12px;color:var(--muted)">Desmarque os gêneros que você não quer ver. Precisa ficar com pelo menos 2.</p>
+  <div class="gchips" id="gchips"></div>
+  <div class="gfoot"><p id="ginfo"></p><button class="chip" id="gall">Marcar todos</button></div>
+</div></div>
+
+<!-- ============ MATA-MATA ============ -->
+<style>
+#dm{padding:14px 0 110px;min-height:100vh}
+.dmset{display:grid;gap:12px;max-width:560px;margin-top:10px}
+.dmset .btn small{display:block;font-weight:600;font-size:13px;opacity:.7}
+.decs{display:flex;flex-wrap:wrap;gap:8px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-weight:700;font-size:14px}
+.dmhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.dmround{font:400 clamp(40px,6vw,72px)/1 Shrikhand;margin:0;text-shadow:0 6px 0 rgba(0,0,0,.18)}
+.dmprog{color:var(--muted);font-weight:700}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:center;max-width:820px;margin:0 auto}
+.vs .card{animation:pop .6s cubic-bezier(.2,1.3,.4,1) both}.vs .card:last-child{animation-delay:.12s}
+.vs .yr{align-self:flex-start;display:inline-block;margin-bottom:8px;padding:2px 10px;border-radius:8px;background:rgba(0,0,0,.3);font-weight:800;font-size:13px}
+.vsx{font:400 clamp(30px,4vw,52px)/1 Shrikhand;color:var(--acc);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.champ{display:grid;place-items:center;text-align:center;gap:14px;max-width:520px;margin:10px auto 0}
+.champ .cv{position:relative;width:min(320px,70vw);aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 4px var(--acc);animation:pop .8s cubic-bezier(.2,1.3,.4,1) both}
+.champ .cv img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.champ .cv .ph{position:absolute;inset:0;display:grid;place-items:center;font:400 24px Shrikhand;color:var(--acc)}
+.champ h3{font:400 clamp(30px,5vw,48px)/1.05 Shrikhand;margin:0}
+.path{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;color:var(--muted);font-size:13px}
+@media(max-width:600px){.vs{grid-template-columns:1fr}.vsx{text-align:center}}
+</style>
+<section id="dm" class="view">
+  <div class="wrap">
+    <div class="top"><button class="chip bBack">‹ Início</button><span id="dmTopR"></span></div>
+    <div id="dmBody"></div>
+  </div>
+</section>
+
+<!-- ============ RANKING ============ -->
+<style>
+#rank,#sug{padding:18px 0 110px;min-height:100vh}
+.leaders{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:8px 0 28px}
+.lead{background:rgba(0,0,0,.25);border-radius:16px;padding:14px;text-align:center}
+.lead h4{font:400 26px/1 Shrikhand;margin:0 0 10px;color:var(--acc)}
+.lead .cv{position:relative;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.3);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.lead .cv img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.lead .cv .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8px;font:400 16px Shrikhand;color:var(--acc)}
+.lead b{display:block;margin-top:10px;line-height:1.2}.lead small{color:var(--muted)}
+.ryear{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid rgba(255,248,238,.15)}
+.ryear>div:first-child b{font:400 34px/1 Shrikhand;display:block}.ryear>div:first-child small{color:var(--muted);font-weight:700}
+.rrow{display:grid;grid-template-columns:28px 44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}
+.rrow .n{font:400 20px Shrikhand;color:var(--muted);text-align:center}
+.rrow .cv{position:relative;width:44px;height:44px;border-radius:6px;overflow:hidden;background:rgba(0,0,0,.3)}
+.rrow .cv img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.rrow .cv .ph{display:none}
+.rrow .tt{font-weight:800;line-height:1.2}.rrow .tt small{display:block;color:var(--muted);font-weight:600}
+.rrow .bar2{height:4px;border-radius:4px;background:var(--acc);margin-top:6px}
+.rrow .pc{font-weight:800;color:var(--acc);white-space:nowrap;font-size:14px}
+.rrow.me .tt{color:var(--acc)}
+.more{margin-top:6px;font-weight:800;color:var(--acc);font-size:14px}
+.off{background:rgba(0,0,0,.25);border-radius:16px;padding:22px;max-width:640px;line-height:1.6}
+@media(max-width:600px){.ryear{grid-template-columns:1fr}}
+</style>
+<section id="rank" class="view">
+  <div class="wrap">
+    <button class="chip bBack">‹ Início</button>
+    <h2 class="h2">Ranking da galera</h2>
+    <p class="lead2" id="rankLead" style="color:var(--muted);margin:0 0 18px">As músicas mais escolhidas em cada ano.</p>
+    <div id="rankBody"></div>
+  </div>
+</section>
+
+<!-- ============ SUGESTÕES ============ -->
+<style>
+.form{display:grid;gap:14px;max-width:560px}
+.form label{display:grid;gap:6px;font-weight:800;font-size:14px}
+.form input,.form select,.form textarea{font:16px "DM Sans";min-height:48px;padding:10px 14px;border-radius:12px;border:0;background:rgba(0,0,0,.28);color:var(--ink)}
+.form textarea{min-height:90px;resize:vertical}
+.form select option{color:#1b1310}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form button[type=submit]{min-height:52px;border-radius:14px;background:var(--ink);color:var(--bg2);font-weight:800;font-size:17px}
+.fmsg{font-weight:800;color:var(--acc);min-height:24px}
+</style>
+<section id="sug" class="view">
+  <div class="wrap">
+    <button class="chip bBack">‹ Início</button>
+    <h2 class="h2">Sugerir música</h2>
+    <p style="color:var(--muted);margin:0 0 18px;max-width:60ch">Sentiu falta de algum clássico? Manda aqui com o ano de lançamento que a gente avalia para entrar na lista.</p>
+    <form class="form" id="sugForm">
+      <label>Música<input name="titulo" required maxlength="120" autocomplete="off"></label>
+      <label>Artista<input name="artista" required maxlength="120" autocomplete="off"></label>
+      <div class="row2"><label>Ano de lançamento<select name="ano" id="sugAno" required></select></label>
+      <label>Gênero<select name="genero" id="sugGen"></select></label></div>
+      <label>Comentário (opcional)<textarea name="obs" maxlength="400"></textarea></label>
+      <button type="submit">Enviar sugestão</button>
+      <div class="fmsg" id="sugMsg" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<!-- seletor de ano -->
+<style>
+.ypick{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:rgba(10,6,4,.6);backdrop-filter:blur(8px);padding:16px}
+.ypick.on{display:grid}
+.ybox{background:#1b1310;color:var(--ink);border-radius:20px;padding:22px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.ybox h3{font:400 34px/1 Shrikhand;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+.ybox h3 button{font:800 15px "DM Sans";min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1)}
+.drow{display:grid;grid-template-columns:52px repeat(10,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+.drow b{font:400 20px Shrikhand;color:var(--acc)}
+.yb{min-height:42px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px}
+.yb:hover{background:rgba(255,255,255,.2)}.yb.s{background:var(--acc);color:#1b1310}.yb.c{outline:2px solid #fff}
+@media(max-width:600px){.drow{grid-template-columns:repeat(5,minmax(0,1fr))}.drow b{grid-column:1/-1}}
+</style>
+<div class="ypick" id="ypick" role="dialog" aria-label="Escolher ano"><div class="ybox"><h3>Ir para o ano <button id="yclose">Fechar</button></h3><div id="yrows"></div></div></div>
+
+<!-- toast -->
+<style>.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-220%);z-index:9;background:var(--ink);color:#1b1310;padding:12px 20px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.3,1.3,.5,1);max-width:92vw}.toast.on{transform:translate(-50%,0)}</style>
+<div class="toast" id="toast" role="status"></div>
+
+</main>
+
+<script>
+{
+/* [ano, título, artista, gênero, conferir(0/1), id da faixa no Deezer, checagem: 1 = Deezer confirma o ano, AAAA = Deezer mostra um ano anterior, 0 = sem dado] */
+const SONGS = [[1970,"Azul da Cor do Mar","Tim Maia","Soul",0,543138072,0],[1970,"Primavera (Vai Chuva)","Tim Maia","Soul",0,543138052,0],[1970,"Apesar de Você","Chico Buarque","MPB",0,4676544,0],[1970,"Pra Frente Brasil","Coral da Copa","Marcha",0,2805269912,0],[1970,"BR-3","Tony Tornado","Soul",0,3183130,0],[1970,"Ando Meio Desligado","Os Mutantes","Rock",0,1559958,0],[1970,"Coqueiro Verde","Erasmo Carlos","Rock",0,3521577561,1],[1970,"Foi um Rio Que Passou em Minha Vida","Paulinho da Viola","Samba",0,18112055,0],[1970,"Madalena","Elis Regina","MPB",0,10701710,0],[1970,"Eu Te Amo, Meu Brasil","Os Incríveis","Marcha",1,15415854,0],[1971,"Detalhes","Roberto Carlos","Pop",0,72317936,1],[1971,"Construção","Chico Buarque","MPB",0,2237170,1],[1971,"Cotidiano","Chico Buarque","MPB",0,2237166,1],[1971,"Não Quero Dinheiro (Só Quero Amar)","Tim Maia","Soul",0,543139482,0],[1971,"Vapor Barato","Gal Costa","MPB",0,71216171,0],[1971,"London, London","Caetano Veloso","MPB",0,130971850,1],[1971,"Para Ver as Meninas","Paulinho da Viola","Samba",0,3312596,0],[1971,"Você Abusou","Antônio Carlos & Jocafi","MPB",1,124960996,0],[1971,"Debaixo dos Caracóis dos Seus Cabelos","Roberto Carlos","Pop",0,72317943,1],[1971,"Você","Tim Maia","Soul",1,543139532,0],[1972,"Preta Pretinha","Novos Baianos","MPB",0,16093613,0],[1972,"Casa no Campo","Elis Regina","MPB",0,472712992,0],[1972,"Fio Maravilha","Jorge Ben","Samba-rock",0,73044205,0],[1972,"Expresso 2222","Gilberto Gil","MPB",0,904663182,0],[1972,"Eu Quero É Botar Meu Bloco na Rua","Sérgio Sampaio","MPB",0,389063171,0],[1972,"Eu Vou Tirar Você Desse Lugar","Odair José","Brega",0,548411132,0],[1972,"Águas de Março","Tom Jobim","Bossa Nova",0,1168138,0],[1972,"Clube da Esquina nº 2","Milton Nascimento","MPB",1,716531462,0],[1972,"Taj Mahal","Jorge Ben","Samba-rock",1,6951800,0],[1972,"Atrás da Porta","Elis Regina","MPB",1,136806890,0],[1973,"Ouro de Tolo","Raul Seixas","Rock",0,4676608,1],[1973,"Sangue Latino","Secos & Molhados","Rock",0,12334774,0],[1973,"Rosa de Hiroshima","Secos & Molhados","Rock",0,3880009,0],[1973,"Gostava Tanto de Você","Tim Maia","Soul",0,129915686,0],[1973,"Pérola Negra","Luiz Melodia","MPB",0,2948502,0],[1973,"Retalhos de Cetim","Benito di Paula","Samba",0,3395004,0],[1973,"Tristeza Pé no Chão","Clara Nunes","Samba",0,18111120,0],[1973,"Mucuripe","Fagner","MPB",0,16433716,0],[1973,"Metamorfose Ambulante","Raul Seixas","Rock",0,4676600,1],[1973,"O Vira","Secos & Molhados","Rock",1,4170910842,0],[1974,"Gita","Raul Seixas","Rock",0,81328316,0],[1974,"Os Alquimistas Estão Chegando","Jorge Ben","Samba-rock",0,4700502,0],[1974,"Pavão Mysteriozo","Ednardo","MPB",0,13310426,1],[1974,"Disritmia","Martinho da Vila","Samba",0,14928254,1],[1974,"O Mestre-Sala dos Mares","Elis Regina","MPB",0,405734882,0],[1974,"Conto de Areia","Clara Nunes","Samba",0,18111109,0],[1974,"Barato Total","Gal Costa","MPB",0,4703575,0],[1974,"Acorda Amor","Chico Buarque","MPB",0,4679975,0],[1974,"O Sol Nascerá","Cartola","Samba",1,3411556,0],[1974,"Sociedade Alternativa","Raul Seixas","Rock",1,81328306,0],[1975,"Ovelha Negra","Rita Lee","Rock",0,15709222,0],[1975,"Fé Cega, Faca Amolada","Milton Nascimento","MPB",0,106747922,0],[1975,"Moça","Wando","Brega",0,424159682,0],[1975,"Charlie Brown","Benito di Paula","Samba",0,37182751,0],[1975,"Imunização Racional (Que Beleza)","Tim Maia","Soul",0,3245995041,1],[1975,"Tente Outra Vez","Raul Seixas","Rock",0,81328362,0],[1975,"Além do Horizonte","Roberto Carlos","Pop",0,72319272,1],[1975,"Na Rua, na Chuva, na Fazenda (Casinha de Sapê)","Hyldon","Soul",0,35462861,1],[1975,"Não Deixe o Samba Morrer","Alcione","Samba",1,44346301,0],[1975,"Agora Só Falta Você","Rita Lee","Rock",1,15709214,0],[1976,"Como Nossos Pais","Elis Regina","MPB",0,136806880,0],[1976,"Apenas um Rapaz Latino-Americano","Belchior","MPB",0,4685335,0],[1976,"O Que Será (À Flor da Pele)","Chico Buarque & Milton Nascimento","MPB",0,2444508,0],[1976,"Meu Mundo e Nada Mais","Guilherme Arantes","Pop",0,71101585,0],[1976,"Eu Nasci Há Dez Mil Anos Atrás","Raul Seixas","Rock",0,4682765,0],[1976,"As Rosas Não Falam","Cartola","Samba",0,3411511,0],[1976,"Flor de Lis","Djavan","MPB",0,11494983,1],[1976,"O Mundo É um Moinho","Cartola","Samba",1,76377922,0],[1976,"Canto das Três Raças","Clara Nunes","Samba",1,3419916,0],[1976,"Olhos nos Olhos","Chico Buarque","MPB",1,140345821,0],[1977,"Sonhos","Peninha","Pop",0,1415913562,0],[1977,"Tigresa","Caetano Veloso","MPB",0,18191717,0],[1977,"Amigo","Roberto Carlos","Pop",0,71017854,0],[1977,"Maluco Beleza","Raul Seixas","Rock",0,14574441,0],[1977,"Romaria","Elis Regina","MPB",0,16208322,0],[1977,"Sítio do Picapau Amarelo","Gilberto Gil","MPB",0,4407447131,0],[1977,"Saco de Feijão","Beth Carvalho","Samba",0,13534652,0],[1977,"Pombo Correio","Moraes Moreira","Frevo",0,117872290,1],[1977,"Sandra Rosa Madalena","Sidney Magal","Pop",1,440332842,0],[1977,"O Leãozinho","Caetano Veloso","MPB",1,12335459,0],[1978,"Dancin' Days","As Frenéticas","Disco",0,3870151,1],[1978,"Lady Laura","Roberto Carlos","Pop",0,72317985,1],[1978,"Chão de Giz","Zé Ramalho","MPB",0,13290073,0],[1978,"Sonho Meu","Maria Bethânia & Gal Costa","Samba",0,4680114,0],[1978,"Cálice","Chico Buarque & Milton Nascimento","MPB",0,4676535,0],[1978,"Maria, Maria","Milton Nascimento","MPB",0,35946071,0],[1978,"Menino do Rio","Baby Consuelo","MPB",0,16094589,0],[1978,"Sampa","Caetano Veloso","MPB",1,881627,0],[1978,"Vou Festejar","Beth Carvalho","Samba",1,638833,0],[1978,"Explode Coração","Maria Bethânia","MPB",0,11560058,0],[1979,"Começar de Novo","Ivan Lins","MPB",0,3498432,0],[1979,"Realce","Gilberto Gil","MPB",0,4244899841,1],[1979,"Coisinha do Pai","Beth Carvalho","Samba",0,71292162,0],[1979,"O Bêbado e a Equilibrista","Elis Regina","MPB",0,14998719,1],[1979,"Noturno (Coração Alado)","Fagner","MPB",0,531044541,0],[1979,"Meu Querido, Meu Velho, Meu Amigo","Roberto Carlos","Pop",0,72318000,1],[1979,"Mania de Você","Rita Lee","Rock",0,15709173,0],[1979,"Admirável Gado Novo","Zé Ramalho","MPB",1,13304686,0],[1979,"Cidadão","Zé Geraldo","MPB",1,13265733,0],[1979,"Não Chore Mais","Gilberto Gil","Reggae",0,4244899921,1],[1980,"Lança Perfume","Rita Lee","Pop",0,15709568,0],[1980,"Bandolins","Oswaldo Montenegro","MPB",0,695320,1],[1980,"Meu Bem Querer","Djavan","MPB",0,3441772,0],[1980,"Canção da América","Milton Nascimento","MPB",0,572339402,0],[1980,"Novo Tempo","Ivan Lins","MPB",0,3497559,0],[1980,"Coração Bobo","Alceu Valença","MPB",0,13290064,0],[1980,"Eu Te Amo","Chico Buarque","MPB",0,10972634,0],[1980,"A Guerra dos Meninos","Roberto Carlos","Pop",0,103617628,0],[1980,"Baila Comigo","Rita Lee","Pop",1,15709175,0],[1980,"Morena de Angola","Clara Nunes","Samba",1,3420908,0],[1981,"Se Eu Quiser Falar com Deus","Gilberto Gil","MPB",1,709049,0],[1981,"Mulher (Sexo Frágil)","Erasmo Carlos","Rock",0,537426632,0],[1981,"Homem com H","Ney Matogrosso","MPB",0,7456752,0],[1981,"Festa do Interior","Gal Costa","MPB",0,529711021,0],[1981,"Caçador de Mim","Milton Nascimento","MPB",0,519119842,0],[1981,"Planeta Água","Guilherme Arantes","Pop",0,90329075,0],[1981,"Todo Dia Era Dia de Índio","Baby Consuelo","MPB",0,645839912,0],[1981,"Emoções","Roberto Carlos","Pop",0,17000524,0],[1981,"Nos Bailes da Vida","Milton Nascimento","MPB",1,98703936,0],[1981,"Banho de Espuma","Rita Lee","Pop",1,104914374,0],[1982,"Sina","Djavan","MPB",0,71125141,0],[1982,"Morena Tropicana","Alceu Valença","MPB",0,121670128,0],[1982,"Bate Coração","Elba Ramalho","Forró",0,2960046,0],[1982,"O Que É, O Que É?","Gonzaguinha","MPB",0,3476543,0],[1982,"Você Não Soube Me Amar","Blitz","Rock",0,71704358,0],[1982,"Tempos Modernos","Lulu Santos","Pop",0,3878746,0],[1982,"Olhos Coloridos","Sandra de Sá","Soul",0,119547886,1],[1982,"Fio de Cabelo","Chitãozinho & Xororó","Sertanejo",0,3415888,0],[1982,"Boate Azul","Joaquim & Manuel","Sertanejo",1,70147438,0],[1982,"Andar com Fé","Gilberto Gil","MPB",1,876104422,0],[1983,"Menina Veneno","Ritchie","Pop",0,14924893,1],[1983,"Pro Dia Nascer Feliz","Barão Vermelho","Rock",0,87149227,1],[1983,"Coração de Estudante","Milton Nascimento","MPB",0,529385821,1],[1983,"Pintura Íntima","Kid Abelha","Rock",0,7447066,0],[1983,"Inútil","Ultraje a Rigor","Rock",0,63652994,0],[1983,"Aquarela","Toquinho","MPB",0,4675902,0],[1983,"Como uma Onda","Lulu Santos","Pop",0,3878749,1],[1983,"Vital e Sua Moto","Os Paralamas do Sucesso","Rock",0,3317661,0],[1983,"Anunciação","Alceu Valença","MPB",1,1581835,0],[1983,"Descobridor dos Sete Mares","Tim Maia","Soul",1,543123692,0],[1984,"Fullgás","Marina Lima","Pop",0,518466782,0],[1984,"Lilás","Djavan","MPB",0,71125136,0],[1984,"Whisky a Go-Go","Roupa Nova","Pop",0,15485815,0],[1984,"Óculos","Os Paralamas do Sucesso","Rock",0,3317671,0],[1984,"Bete Balanço","Barão Vermelho","Rock",0,11085356,1],[1984,"Fixação","Kid Abelha","Rock",0,82829008,0],[1984,"Me Chama","Lobão","Rock",0,15403050,0],[1984,"Sonífera Ilha","Titãs","Rock",0,36364121,1],[1984,"Como Eu Quero","Kid Abelha","Rock",1,54619681,0],[1984,"Vai Passar","Chico Buarque","Samba",1,79084251,0],[1985,"Exagerado","Cazuza","Rock",0,2760123,0],[1985,"Louras Geladas","RPM","Rock",0,13265551,0],[1985,"Será","Legião Urbana","Rock",0,3530207,0],[1985,"Lágrimas e Chuva","Kid Abelha","Rock",0,61341462,0],[1985,"De Volta pro Aconchego","Elba Ramalho","Forró",0,112662594,0],[1985,"Fricote","Luiz Caldas","Axé",0,4685413,0],[1985,"Primeiros Erros (Chove)","Kiko Zambianchi","Rock",1,3522862,0],[1985,"Rádio Pirata","RPM","Rock",1,13265546,0],[1985,"Ainda É Cedo","Legião Urbana","Rock",1,3530208,0],[1985,"Um Dia de Domingo","Gal Costa & Tim Maia","MPB",1,64971078,0],[1986,"Tempo Perdido","Legião Urbana","Rock",0,3530724,0],[1986,"Alagados","Os Paralamas do Sucesso","Rock",0,52878141,0],[1986,"Polícia","Titãs","Rock",0,62791483,0],[1986,"Música Urbana","Capital Inicial","Rock",0,42884821,1],[1986,"Envelheço na Cidade","Ira!","Rock",0,17135946,0],[1986,"Coração em Desalinho","Zeca Pagodinho","Samba",0,105916258,1],[1986,"Toda Forma de Poder","Engenheiros do Hawaii","Rock",0,13310114,0],[1986,"Eduardo e Mônica","Legião Urbana","Rock",1,3530722,0],[1986,"Linda Demais","Roupa Nova","Pop",1,13290109,0],[1986,"Quase Sem Querer","Legião Urbana","Rock",1,3530720,0],[1987,"Faroeste Caboclo","Legião Urbana","Rock",0,3530214,0],[1987,"Comida","Titãs","Rock",0,62791493,0],[1987,"Infinita Highway","Engenheiros do Hawaii","Rock",0,13310130,0],[1987,"Deslizes","Fagner","MPB",0,108374124,0],[1987,"Uma Noite e Meia","Marina Lima","Pop",0,143784034,0],[1987,"Pelado","Ultraje a Rigor","Rock",0,96168092,0],[1987,"Cowboy Fora da Lei","Raul Seixas","Rock",0,3299676,0],[1987,"Camila, Camila","Nenhum de Nós","Rock",0,14272468,0],[1987,"Que País É Este","Legião Urbana","Rock",1,3529915,0],[1987,"O Amor e o Poder (Como uma Deusa)","Rosana","Pop",1,70531806,0],[1988,"O Tempo Não Para","Cazuza","Rock",0,2760120,1],[1988,"Toda Forma de Amor","Lulu Santos","Pop",0,13540014,0],[1988,"Pense e Dance","Barão Vermelho","Rock",0,16093282,0],[1988,"Fogo e Paixão","Wando","Brega",0,3978278,0],[1988,"Ilariê","Xuxa","Infantil",0,16171165,1],[1988,"Bora Bora","Os Paralamas do Sucesso","Rock",0,17773303,0],[1988,"Adocica","Beto Barbosa","Lambada",0,13152379,0],[1988,"Somos Quem Podemos Ser","Engenheiros do Hawaii","Rock",0,13310154,0],[1988,"Faz Parte do Meu Show","Cazuza","Rock",0,2760124,1],[1988,"Ideologia","Cazuza","Rock",0,4670017,1],[1989,"Pais e Filhos","Legião Urbana","Rock",0,3530216,0],[1989,"Lanterna dos Afogados","Os Paralamas do Sucesso","Rock",0,9438222,0],[1989,"Entre Tapas e Beijos","Leandro & Leonardo","Sertanejo",0,3902621,0],[1989,"Chorando Se Foi (Lambada)","Kaoma","Lambada",0,309174,1],[1989,"Bem Que Se Quis","Marisa Monte","MPB",0,953857252,0],[1989,"Oceano","Djavan","MPB",0,74636761,0],[1989,"Flores","Titãs","Rock",0,4084896,1],[1989,"Uma Barata Chamada Kafka","Inimigos do Rei","Pop",0,15024069,0],[1989,"Há Tempos","Legião Urbana","Rock",1,3529945,0],[1989,"Nuvem de Lágrimas","Fafá de Belém & Chitãozinho & Xororó","Sertanejo",1,368081621,0],[1990,"Evidências","Chitãozinho & Xororó","Sertanejo",0,1093761562,0],[1990,"Pense em Mim","Leandro & Leonardo","Sertanejo",0,4090998,0],[1990,"Era um Garoto Que Como Eu Amava os Beatles e os Rolling Stones","Engenheiros do Hawaii","Rock",1,13252212,0],[1990,"Por Enquanto","Cássia Eller","Rock",0,98891570,0],[1990,"Lua de Cristal","Xuxa","Infantil",0,66799051,0],[1990,"Prefixo de Verão","Banda Mel","Axé",1,3151334881,0],[1990,"Desculpe, Mas Eu Vou Chorar","Leandro & Leonardo","Sertanejo",1,3902625,0],[1990,"Por Você","Barão Vermelho","Rock",0,70041293,1],[1990,"Tocando em Frente","Maria Bethânia","MPB",1,418726372,0],[1990,"O Poeta Está Vivo","Barão Vermelho","Rock",0,70041296,1],[1991,"W/Brasil (Chama o Síndico)","Jorge Ben Jor","Samba-rock",0,452745812,1],[1991,"É o Amor","Zezé Di Camargo & Luciano","Sertanejo",0,13265460,0],[1991,"Ainda Lembro","Marisa Monte","MPB",0,953836982,1],[1991,"Vento Ventania","Biquini Cavadão","Rock",0,3040957,1],[1991,"O Teatro dos Vampiros","Legião Urbana","Rock",0,3531471,0],[1991,"Fora da Ordem","Caetano Veloso","MPB",0,2234108,1],[1991,"Não Aprendi Dizer Adeus","Leandro & Leonardo","Sertanejo",1,3902623,0],[1991,"A Amizade","Fundo de Quintal","Pagode",1,15543119,0],[1991,"Vento no Litoral","Legião Urbana","Rock",1,3530218,0],[1991,"Swing da Cor","Daniela Mercury","Axé",1,19702101,0],[1992,"Cheia de Manias","Raça Negra","Pagode",1,113864804,0],[1992,"Se...","Djavan","MPB",0,74636770,0],[1992,"O Canto da Cidade","Daniela Mercury","Axé",0,15254567,0],[1992,"Apenas Mais uma de Amor","Lulu Santos","Pop",0,3878759,0],[1992,"Ninguém = Ninguém","Engenheiros do Hawaii","Rock",0,13309767,0],[1992,"Coração Está em Pedaços","Zezé Di Camargo & Luciano","Sertanejo",1,13265518,0],[1992,"Cigana","Raça Negra","Pagode",1,66883618,0],[1992,"Rio 40 Graus","Fernanda Abreu","Pop",0,1273427662,0],[1992,"Linha do Equador","Djavan","MPB",1,45234631,0],[1992,"Planeta Azul","Chitãozinho & Xororó","Sertanejo",1,4669484,0],[1993,"Lôraburra","Gabriel o Pensador","Rap",0,15382071,0],[1993,"Paratodos","Chico Buarque","MPB",0,559707772,0],[1993,"Haiti","Caetano Veloso & Gilberto Gil","MPB",0,623737922,0],[1993,"Todas as Mulheres do Mundo","Rita Lee","Pop",0,118491752,1],[1993,"Alma Gêmea","Fábio Jr.","Pop",1,13304165,0],[1993,"Perfeição","Legião Urbana","Rock",0,3530446,0],[1993,"Fim de Semana no Parque","Racionais MC's","Rap",0,75846787,0],[1993,"2345meia78","Gabriel o Pensador","Rap",0,15116694,0],[1993,"Que Se Chama Amor","Só Pra Contrariar","Pagode",1,65440045,0],[1993,"Giz","Legião Urbana","Rock",1,3530220,0],[1994,"Malandragem","Cássia Eller","Rock",0,98891500,1],[1994,"Música de Rua","Daniela Mercury","Axé",1,15800770,0],[1994,"A Praieira","Chico Science & Nação Zumbi","Manguebeat",0,13359627,1],[1994,"Falar a Verdade","Cidade Negra","Reggae",0,70564509,0],[1994,"Selim","Raimundos","Rock",0,4104123,0],[1994,"Assim Caminha a Humanidade","Lulu Santos","Pop",0,15022957,0],[1994,"Segue o Seco","Marisa Monte","MPB",0,953843142,1],[1994,"Jackie Tequila","Skank","Rock",0,136477898,0],[1994,"Estou Apaixonado","João Paulo & Daniel","Sertanejo",0,3871118,0],[1994,"Te Ver","Skank","Rock",0,13269955,1],[1995,"Você Vai Ver","Zezé Di Camargo & Luciano","Sertanejo",1,46715461,0],[1995,"Pelados em Santos","Mamonas Assassinas","Rock",0,3105903,0],[1995,"Uma Brasileira","Os Paralamas do Sucesso","Rock",0,75724740,0],[1995,"Legalize Já","Planet Hemp","Rap",0,144735098,1],[1995,"Mama África","Chico César","MPB",0,1739655,0],[1995,"Rap da Felicidade","Cidinho & Doca","Funk",0,3201977,0],[1995,"Então É Natal","Simone","MPB",0,15486279,1],[1995,"Eu Quero Ver o Oco","Raimundos","Rock",0,3895369,0],[1995,"Chopis Centis","Mamonas Assassinas","Rock",1,3105904,0],[1995,"Pau Que Nasce Torto","É o Tchan","Axé",1,1516413172,0],[1996,"Garota Nacional","Skank","Rock",0,14897306,1],[1996,"Pescador de Ilusões","O Rappa","Rock",0,67320517,1994],[1996,"Lourinha Bombril","Os Paralamas do Sucesso","Rock",0,3316909,0],[1996,"Cilada","Molejo","Pagode",1,73616525,1993],[1996,"Encontrar Alguém","Jota Quest","Pop",0,15382164,0],[1996,"Maracatu Atômico","Chico Science & Nação Zumbi","Manguebeat",0,16976899,1],[1996,"Nem um Dia","Djavan","MPB",1,74636757,0],[1996,"Roots Bloody Roots","Sepultura","Metal",0,717542,1],[1996,"É uma Partida de Futebol","Skank","Rock",0,14897304,1],[1996,"Brincadeira de Criança","Molejo","Pagode",1,82108314,0],[1997,"Milla","Netinho","Axé",1,4701615,0],[1997,"Proibida pra Mim","Charlie Brown Jr.","Rock",0,3413349,0],[1997,"Pra Dizer Adeus","Titãs","Rock",0,124138158,1],[1997,"Diário de um Detento","Racionais MC's","Rap",0,140639841,0],[1997,"Ralando o Tchan (Dança do Ventre)","É o Tchan","Axé",1,529383681,0],[1997,"Eva","Banda Eva","Axé",1,2178742,0],[1997,"Mineirinho","Só Pra Contrariar","Pagode",0,15401612,0],[1997,"Capítulo 4, Versículo 3","Racionais MC's","Rap",1,75846795,0],[1997,"Depois do Prazer","Só Pra Contrariar","Pagode",0,15401610,1],[1997,"Quero Te Encontrar","Claudinho & Buchecha","Funk",0,3008633,1],[1998,"Sozinho","Caetano Veloso","MPB",0,5192133,0],[1998,"A Estrada","Cidade Negra","Reggae",0,15281248,1],[1998,"Eu Te Devoro","Djavan","MPB",0,74616921,1],[1998,"Puro Êxtase","Barão Vermelho","Rock",0,70041300,0],[1998,"Só Love","Claudinho & Buchecha","Funk",1,4675185,0],[1998,"Jeito Sexy","Fat Family","Soul",0,3458956,0],[1998,"Resposta","Skank","Rock",0,13263710,1],[1998,"Canção pra Você Viver Mais","Pato Fu","Pop",0,15410866,0],[1998,"Fácil","Jota Quest","Pop",0,6347394,0],[1998,"É Preciso Saber Viver","Titãs","Rock",1,36363011,0],[1999,"Anna Júlia","Los Hermanos","Rock",0,13305147,0],[1999,"Mulher de Fases","Raimundos","Rock",0,761220,0],[1999,"O Segundo Sol","Cássia Eller","Rock",0,99483914,1],[1999,"Zóio de Lula","Charlie Brown Jr.","Rock",0,3144761,0],[1999,"Minha Alma (A Paz Que Eu Não Quero)","O Rappa","Rock",0,3668419,0],[1999,"Garganta","Ana Carolina","MPB",0,13288446,0],[1999,"As Quatro Estações","Sandy & Junior","Pop",0,529385751,0],[1999,"Me Deixa","O Rappa","Rock",1,3668415,0],[1999,"A Lenda","Sandy & Junior","Pop",1,4675586,0],[1999,"Xibom Bombom","As Meninas","Axé",0,1417503272,1],[2000,"Esperando na Janela","Gilberto Gil","Forró",0,904655022,0],[2000,"Dias Melhores","Jota Quest","Pop",0,11238031,0],[2000,"A Lua Que Eu Te Dei","Ivete Sangalo","Axé",1,2173664,0],[2000,"Primeiros Erros (Chove)","Capital Inicial","Rock",0,71630142,0],[2000,"Amor I Love You","Marisa Monte","MPB",0,953826662,0],[2000,"Três Lados","Skank","Rock",0,13258554,1],[2000,"A Dor Desse Amor","KLB","Pop",0,1006222812,1],[2000,"Xote dos Milagres","Falamansa","Forró",1,96218280,0],[2000,"Girassol","Cidade Negra","Reggae",1,15430162,0],[2000,"O Amor Não Deixa","Wanessa Camargo","Pop",1,13304456,0],[2001,"Dormi na Praça","Bruno & Marrone","Sertanejo",1,3890232,1995],[2001,"Relicário","Cássia Eller","Rock",0,98891572,1],[2001,"Lugar ao Sol","Charlie Brown Jr.","Rock",0,3412834,0],[2001,"Festa","Ivete Sangalo","Axé",0,564973842,0],[2001,"Quem de Nós Dois","Ana Carolina","MPB",0,5674630,1],[2001,"Cerol na Mão","Bonde do Tigrão","Funk",1,2674499152,0],[2001,"Quando Você Passa (Turu Turu)","Sandy & Junior","Pop",0,4680345,0],[2001,"Epitáfio","Titãs","Rock",1,13305103,0],[2001,"Amor pra Recomeçar","Frejat","Rock",0,695832,1],[2001,"Baba","Kelly Key","Pop",0,3906234,1],[2002,"Fico Assim Sem Você","Claudinho & Buchecha","Funk",1,4676020,0],[2002,"Já Sei Namorar","Tribalistas","MPB",0,959082482,1],[2002,"Velha Infância","Tribalistas","MPB",0,959082392,1],[2002,"Deixa a Vida Me Levar","Zeca Pagodinho","Samba",0,519125932,1],[2002,"Ragatanga","Rouge","Pop",0,433394132,0],[2002,"Cuide Bem do Seu Amor","Os Paralamas do Sucesso","Rock",0,3316956,0],[2002,"Negro Drama","Racionais MC's","Rap",1,140640885,0],[2002,"À Sua Maneira","Capital Inicial","Rock",1,66864057,0],[2002,"Amor Maior","Jota Quest","Pop",1,15382191,0],[2002,"Só Hoje","Jota Quest","Pop",1,11238033,0],[2003,"Admirável Chip Novo","Pitty","Rock",0,95987826,1],[2003,"Vou Deixar","Skank","Rock",0,14896725,1],[2003,"Sorte Grande (Poeira)","Ivete Sangalo","Axé",0,4678641,0],[2003,"Qual É?","Marcelo D2","Rap",0,115511704,0],[2003,"O Vencedor","Los Hermanos","Rock",0,13304244,1],[2003,"Tô Nem Aí","Luka","Pop",0,3916963,0],[2003,"Um Anjo Veio Me Falar","Rouge","Pop",0,432899232,0],[2003,"Equalize","Pitty","Rock",0,95987830,1],[2003,"Musa do Verão","Felipe Dylon","Pop",1,3459485,0],[2003,"Máscara","Pitty","Rock",0,95987828,1],[2004,"Vamos Fugir","Skank","Rock",0,71292931,1],[2004,"Ai, Ai, Ai","Vanessa da Mata","MPB",0,13242329,0],[2004,"Amor Perfeito","Babado Novo","Axé",1,4669566,0],[2004,"Por Onde Andei","Nando Reis","Rock",1,102522142,0],[2004,"Vida Vazia","Bruno & Marrone","Sertanejo",1,13304046,1999],[2004,"Boladona","Tati Quebra Barraco","Funk",0,2417087725,0],[2004,"Tive Razão","Seu Jorge","Samba",1,3261213911,0],[2004,"Champanhe e Água Benta","Charlie Brown Jr.","Rock",1,3412909,0],[2004,"Festa no Apê","Latino","Pop",1,6305019,0],[2004,"Pra Ser Sincero","Engenheiros do Hawaii","Rock",1,13310067,1998],[2005,"Bola de Sabão","Babado Novo","Axé",1,4681098,0],[2005,"É Isso Aí","Ana Carolina & Seu Jorge","MPB",0,5786006,1],[2005,"Um Minuto Para o Fim do Mundo","CPM 22","Rock",0,4704278,1],[2005,"O Sol","Jota Quest","Pop",1,11238038,0],[2005,"Na Sua Estante","Pitty","Rock",0,95987682,1],[2005,"Ela Vai Voltar (Todos os Defeitos de uma Mulher Perfeita)","Charlie Brown Jr.","Rock",0,3412499,1],[2005,"O Vento","Los Hermanos","Rock",0,13309062,1],[2005,"Leilão","César Menotti & Fabiano","Sertanejo",1,44586191,0],[2005,"Quando a Chuva Passar","Ivete Sangalo","Axé",0,1147046,0],[2005,"Dias de Luta, Dias de Glória","Charlie Brown Jr.","Rock",0,3412515,1],[2006,"Infinito Particular","Marisa Monte","MPB",0,952022122,1],[2006,"Rosas","Ana Carolina","MPB",1,5674660,2002],[2006,"Uma Canção É Pra Isso","Skank","Rock",0,13255325,1],[2006,"Por um Minuto","Bruno & Marrone","Sertanejo",1,13304049,1999],[2006,"Muito Obrigado Axé","Ivete Sangalo","Axé",1,572234962,0],[2006,"Cabide","Mart'nália","Samba",0,11126216,1],[2006,"Razões e Emoções","NX Zero","Rock",0,125972637,0],[2006,"Pela Última Vez","NX Zero","Rock",0,125972645,1],[2006,"Abalou","Ivete Sangalo","Axé",0,4680989,1],[2006,"Tchau pra Você","Banda Calypso","Brega",1,1778444787,2005],[2007,"Berimbau Metalizado","Ivete Sangalo","Axé",0,1147037,2006],[2007,"Burguesinha","Seu Jorge","Samba",0,3261212201,0],[2007,"Boa Sorte / Good Luck","Vanessa da Mata & Ben Harper","MPB",0,3567720,0],[2007,"Amado","Vanessa da Mata","MPB",0,3567712,0],[2007,"Tá Perdoado","Maria Rita","Samba",0,3835216,1],[2007,"Fada","Victor & Leo","Sertanejo",1,13344195,2003],[2007,"Ciumenta","César Menotti & Fabiano","Sertanejo",1,10496336,0],[2007,"Você de Volta","Maria Cecília & Rodolfo","Sertanejo",1,428874722,0],[2007,"Pode Chorar","Jorge & Mateus","Sertanejo",0,7296196,1],[2007,"Livre pra Voar","Exaltasamba","Pagode",0,3458190,1],[2008,"Desde Quando Você Se Foi","Fresno","Rock",1,24969621,0],[2008,"Créu","MC Créu","Funk",0,1383488592,0],[2008,"Borboletas","Victor & Leo","Sertanejo",0,13245343,2005],[2008,"Ainda Gosto Dela","Skank","Rock",0,13357312,1],[2008,"La Plata","Jota Quest","Pop",0,13247906,1],[2008,"Desabafo","Marcelo D2","Rap",0,36868271,0],[2008,"Cedo ou Tarde","NX Zero","Rock",0,10701833,1],[2008,"Chora, Me Liga","João Bosco & Vinícius","Sertanejo",0,3567685,0],[2008,"Beijar na Boca","Claudia Leitte","Axé",0,2238664,0],[2008,"Sutilmente","Skank","Rock",0,5815664,1],[2009,"Você Não Vale Nada","Calcinha Preta","Forró",1,75242431,0],[2009,"Pra Você Guardei o Amor","Nando Reis","Rock",1,5481834,0],[2009,"Meteoro","Luan Santana","Sertanejo",0,11098887,1],[2009,"Shimbalaiê","Maria Gadú","MPB",0,11085529,0],[2009,"Me Adora","Pitty","Rock",0,95987728,1],[2009,"Rebolation","Parangolé","Axé",0,5646562,1],[2009,"Você Não Sabe o Que É Amor","Luan Santana","Sertanejo",0,11098888,0],[2009,"Só os Loucos Sabem","Charlie Brown Jr.","Rock",0,15738365,1],[2009,"Pássaro de Fogo","Paula Fernandes","Sertanejo",1,9837524,0],[2009,"Tá Escrito","Revelação","Pagode",0,96076196,1],[2010,"Tá Vendo Aquela Lua","Exaltasamba","Pagode",1,100327064,0],[2010,"Fugidinha","Michel Teló","Sertanejo",0,2048432817,1],[2010,"Felicidade","Marcelo Jeneci","MPB",0,3969295031,1],[2010,"Efêmera","Tulipa Ruiz","MPB",0,3261184751,0],[2010,"Amo Noite e Dia","Jorge & Mateus","Sertanejo",0,8081611,1],[2010,"Recomeçar","Restart","Pop",0,70129144,1],[2010,"Paga Pau","Fernando & Sorocaba","Sertanejo",0,356110591,1],[2010,"Sou Eu","Fiuk","Pop",1,14574687,0],[2010,"Acelera Aê (Noite do Bem)","Ivete Sangalo","Axé",0,7800495,0],[2010,"Adrenalina","Luan Santana","Sertanejo",1,12673432,0],[2011,"Ainda Bem","Marisa Monte","MPB",1,950812822,0],[2011,"Ai Se Eu Te Pego","Michel Teló","Sertanejo",0,2205691587,1],[2011,"Balada (Tchê Tcherere Tchê Tchê)","Gusttavo Lima","Sertanejo",0,767383202,0],[2011,"Não Precisa","Paula Fernandes & Victor & Leo","Sertanejo",0,9837532,1],[2011,"Amar Não É Pecado","Luan Santana","Sertanejo",0,12673443,1],[2011,"Não Existe Amor em SP","Criolo","Rap",0,2307921665,1],[2011,"O Que Você Quer Saber de Verdade","Marisa Monte","MPB",0,950812742,1],[2011,"Ex Mai Love","Gaby Amarantos","Tecnobrega",1,2338524855,0],[2011,"Química do Amor","Luan Santana","Sertanejo",0,12673435,0],[2011,"Efeitos","Cristiano Araújo","Sertanejo",0,80685728,0],[2012,"Buquê de Flores","Thiaguinho","Pagode",1,38902851,0],[2012,"Camaro Amarelo","Munhoz & Mariano","Sertanejo",0,41170821,1],[2012,"Eu Quero Tchu, Eu Quero Tcha","João Lucas & Marcelo","Sertanejo",0,17308568,1],[2012,"Esse Cara Sou Eu","Roberto Carlos","Pop",0,103343782,0],[2012,"Amor de Chocolate","Naldo","Funk",0,1447114802,0],[2012,"Plaque de 100","MC Guimê","Funk",0,93822256,1],[2012,"Gatinha Assanhada","Gusttavo Lima","Sertanejo",0,136766044,1],[2012,"Ousadia e Alegria","Thiaguinho","Pagode",0,38902861,1],[2012,"Vidro Fumê","Bruno & Marrone","Sertanejo",0,56892231,0],[2012,"Vagalumes","Pollo","Pop",0,2220240687,1],[2013,"Show das Poderosas","Anitta","Funk",0,68530321,1],[2013,"Zé da Recaída","Gusttavo Lima","Sertanejo",1,539697942,0],[2013,"O Bonde Passou","MC Gui","Funk",1,81872012,0],[2013,"Quadradinho de 8","Bonde das Maravilhas","Funk",0,0,0],[2013,"Hoje Cedo","Emicida","Rap",0,443118402,0],[2013,"Beijinho no Ombro","Valesca Popozuda","Funk",0,69381685,1],[2013,"Te Esperando","Luan Santana","Sertanejo",0,66113374,1],[2013,"País do Futebol","MC Guimê & Emicida","Funk",0,99256012,1],[2013,"Lepo Lepo","Psirico","Axé",0,1161469642,0],[2013,"Recaídas","Henrique & Juliano","Sertanejo",1,78240389,2012],[2014,"Cuida Bem Dela","Henrique & Juliano","Sertanejo",1,628889952,0],[2014,"Mozão","Lucas Lucco","Sertanejo",0,73447562,1],[2014,"Hoje","Ludmilla","Funk",0,79957770,1],[2014,"Até Você Voltar","Henrique & Juliano","Sertanejo",0,79120155,1],[2014,"Diz pra Mim","Malta","Rock",0,82919666,1],[2014,"Setevidas","Pitty","Rock",0,96166014,1],[2014,"Na Batida","Anitta","Pop",0,96822852,1],[2014,"Caraca, Muleke!","Thiaguinho","Pagode",0,75465379,0],[2014,"Domingo de Manhã","Marcos & Belutti","Sertanejo",0,1083838842,1],[2014,"Hoje Eu Tô Terrível","Cristiano Araújo","Sertanejo",0,89128903,1],[2015,"Tá Tranquilo, Tá Favorável","MC Bin Laden","Funk",0,117271038,0],[2015,"Bang","Anitta","Pop",0,108075570,1],[2015,"Camarote","Wesley Safadão","Forró",0,2010133737,1],[2015,"Os Anjos Cantam","Jorge & Mateus","Sertanejo",0,96568280,1],[2015,"Amei Te Ver","Tiago Iorc","Pop",0,103216900,1],[2015,"Boa Esperança","Emicida","Rap",0,684030302,1],[2015,"10%","Maiara & Maraisa","Sertanejo",0,119976314,0],[2015,"Meu Violão e o Nosso Cachorro","Simone & Simaria","Sertanejo",0,127677467,0],[2015,"Medo Bobo","Maiara & Maraisa","Sertanejo",0,119976334,1],[2015,"Sosseguei","Jorge & Mateus","Sertanejo",0,110068742,1],[2016,"Infiel","Marília Mendonça","Sertanejo",0,130824256,1],[2016,"Bumbum Granada","MCs Zaac & Jerry","Funk",1,2566870142,0],[2016,"Trevo (Tu)","Anavitória & Tiago Iorc","Pop",0,2613132912,1],[2016,"Seu Polícia","Zé Neto & Cristiano","Sertanejo",0,135609770,1],[2016,"Eu, Você, o Mar e Ela","Luan Santana","Sertanejo",0,126648081,1],[2016,"Olha a Explosão","MC Kevinho","Funk",0,909701872,1],[2016,"Na Hora da Raiva","Henrique & Juliano","Sertanejo",1,3877702231,0],[2016,"Eu Sei de Cor","Marília Mendonça","Sertanejo",0,130824262,0],[2016,"Deu Onda","MC G15","Funk",0,929269602,1],[2016,"Ar Condicionado no 15","Wesley Safadão","Forró",1,2010578177,0],[2017,"Vai Malandra","Anitta","Funk",0,440092662,1],[2017,"Sua Cara","Major Lazer, Anitta & Pabllo Vittar","Pop",0,367735831,1],[2017,"K.O.","Pabllo Vittar","Pop",0,4396689981,1],[2017,"Você Partiu Meu Coração","Nego do Borel","Funk",0,139665115,1],[2017,"Ouvi Dizer","Melim","Pop",0,438865462,0],[2017,"Apelido Carinhoso","Gusttavo Lima","Sertanejo",0,1826940407,0],[2017,"Pesadão","IZA","Pop",0,407202172,1],[2017,"Bum Bum Tam Tam","MC Fioti","Funk",0,142124209,1],[2017,"Vidinha de Balada","Henrique & Juliano","Sertanejo",1,3879158741,0],[2017,"Que Tiro Foi Esse","Jojo Todynho","Funk",1,444059042,0],[2018,"Atrasadinha","Felipe Araújo","Sertanejo",1,555274642,0],[2018,"Propaganda","Jorge & Mateus","Sertanejo",0,463340522,1],[2018,"Ao Vivo e a Cores","Matheus & Kauan & Anitta","Sertanejo",0,497488622,1],[2018,"Jenifer","Gabriel Diniz","Forró",0,555639262,1],[2018,"Medicina","Anitta","Pop",0,526885832,1],[2018,"Dona de Mim","IZA","Pop",0,487611532,1],[2018,"Ciumeira","Marília Mendonça","Sertanejo",1,630683722,0],[2018,"Notificação Preferida","Zé Neto & Cristiano","Sertanejo",0,524693182,0],[2018,"Amor de Verdade","MC Kekel & MC Rita","Funk",0,903333202,1],[2018,"Envolvimento","MC Loma e As Gêmeas Lacração","Funk",1,1568082352,0],[2019,"Bola Rebola","Tropkillaz, J Balvin & Anitta","Funk",0,634481742,1],[2019,"Ela É do Tipo","Kevin O Chris","Funk",0,642145762,1],[2019,"Garupa","Luísa Sonza","Pop",0,693449162,1],[2019,"Todo Mundo Vai Sofrer","Marília Mendonça","Sertanejo",0,677414332,1],[2019,"Tá Rocheda","Os Barões da Pisadinha","Piseiro",0,763124462,0],[2019,"Sentadão","Pedro Sampaio","Funk",0,811501542,0],[2019,"Amor de Que","Pabllo Vittar","Pop",0,781317182,1],[2019,"Combatchy","Anitta, Lexa, Luísa Sonza & MC Rebecca","Funk",0,812497192,1],[2019,"Some Que Ele Vem Atrás","Anitta & Marília Mendonça","Pop",0,792122432,1],[2019,"Surtada","Dadá Boladão, Tati Zaqui & OIK","Funk",0,2873595252,1],[2020,"Graveto","Marília Mendonça","Sertanejo",0,838293032,1],[2020,"Rainha da Favela","Ludmilla","Funk",0,1135889122,1],[2020,"Máquina do Tempo","Matuê","Trap",0,1049882352,1],[2020,"Me Gusta","Anitta","Pop",0,1081196312,1],[2020,"Coração na Cama","Hugo & Guilherme","Sertanejo",0,1129491192,0],[2020,"Recairei","Os Barões da Pisadinha","Piseiro",0,924652282,1],[2020,"Braba","Luísa Sonza","Pop",0,902673682,1],[2020,"Facas","Diego & Victor Hugo & Bruno & Marrone","Sertanejo",0,1100416582,1],[2020,"Litrão","Matheus & Kauan","Sertanejo",0,860839892,1],[2020,"Desce pro Play (Pa Pa Pa)","MC Zaac, Anitta & Tyga","Funk",0,998867692,1],[2021,"Batom de Cereja","Israel & Rodolffo","Sertanejo",0,1196471712,1],[2021,"Tipo Gin","Kevin O Chris","Funk",0,1277205142,1],[2021,"Arranhão","Henrique & Juliano","Sertanejo",0,3881784441,1],[2021,"Galopa","Pedro Sampaio","Funk",0,1492202522,1],[2021,"Envolver","Anitta","Pop",0,1539306892,1],[2021,"Esqueça-me Se For Capaz","Marília Mendonça & Maiara & Maraisa","Sertanejo",0,1509453792,1],[2021,"Penhasco","Luísa Sonza","Pop",0,1500131522,1],[2021,"Coração Cachorro","Ávine Vinny & Matheus Fernandes","Forró",0,1480339722,1],[2021,"Meu Pedaço de Pecado","João Gomes","Piseiro",0,2135937787,1],[2021,"Senta Danada","Zé Felipe & Os Barões da Pisadinha","Piseiro",0,1421455182,1],[2022,"Ai Preto","L7nnon","Rap",0,3465893501,1],[2022,"Leão","Marília Mendonça","Sertanejo",0,2056080287,1],[2022,"Pipoco","Ana Castela","Sertanejo",0,1733341617,1],[2022,"Zona de Perigo","Léo Santana","Axé",0,2074433447,1],[2022,"Dançarina","Pedro Sampaio","Funk",0,1638787832,0],[2022,"Coração de Gelo","WIU","Trap",0,2012086207,1],[2022,"Vampiro","Matuê, Teto & WIU","Trap",0,1623099982,1],[2022,"Mal Feito","Hugo & Guilherme & Marília Mendonça","Sertanejo",0,1589171262,1],[2022,"Bombonzinho","Israel & Rodolffo & Ana Castela","Sertanejo",0,1978300657,1],[2022,"Acorda Pedrinho","Jovem Dionísio","Rock",0,1671809807,1],[2023,"Erro Gostoso","Simone Mendes","Sertanejo",0,2116131507,1],[2023,"Seu Brilho Sumiu","Israel & Rodolffo","Sertanejo",0,2145060797,1],[2023,"Chico","Luísa Sonza","Pop",0,2689887072,0],[2023,"Nosso Quadro","Ana Castela","Sertanejo",1,2674356952,0],[2023,"Funk Rave","Anitta","Funk",0,2335475505,1],[2023,"Escrito nas Estrelas","Lauana Prado","Sertanejo",0,2626430242,1],[2023,"Let's Go 4","DJ GBR & Mc IG","Funk",0,2448820055,0],[2023,"Macetando","Ivete Sangalo & Ludmilla","Axé",0,3234732701,0],[2023,"Tá OK","Dennis & Kevin O Chris","Funk",0,2254883767,1],[2023,"Lapada Dela","Grupo Menos É Mais & Matheus Fernandes","Pagode",0,2103829867,1],[2024,"Casca de Bala","Thullio Milionário","Forró",0,2670523182,1],[2024,"Gosta de Rua","Felipe & Rodrigo","Sertanejo",0,3774355832,1],[2024,"Dois Tristes","Simone Mendes","Sertanejo",0,2674743712,1],[2024,"Relação Errada","Gusttavo Lima & Bruno & Marrone","Sertanejo",0,2656866622,1],[2024,"MTG Quem Não Quer Sou Eu","DJ Topo","Funk",0,2803369412,1],[2024,"Nosso Primeiro Beijo","Gloria Groove","Pagode",0,2818478782,1],[2024,"Caju","Liniker","Soul",0,3234735461,1],[2024,"Coração Partido (Corazón Partío)","Grupo Menos É Mais","Pagode",0,2954217391,0],[2024,"Oh Garota Eu Quero Você Só Pra Mim","Oruam, Zé Felipe & MC Tuto","Funk",0,3142026481,1],[2024,"Apaga Apaga Apaga","Danilo & Davi","Sertanejo",0,2916157971,1],[2025,"Tubarões","Diego & Victor Hugo","Sertanejo",0,3249060731,1],[2025,"P do Pecado","Grupo Menos É Mais & Simone Mendes","Pagode",0,3329623971,1],[2025,"Famosinha","Dj Caio Vieira & Mc Meno K","Funk",0,3250684331,1],[2025,"Ilusão de Ótica","Matheus & Kauan & Ana Castela","Sertanejo",0,3189321571,1],[2025,"Me Ama ou Me Larga","Simone Mendes","Sertanejo",0,3200844201,1],[2025,"Mãe Solteira","J. Eskine, DG e Batidão Stronda & MC Davi","Arrocha",1,3257054531,0],[2025,"Opa Cadê Eu","Clayton & Romário","Sertanejo",0,3198382131,1],[2025,"Saudade Burra","Lauana Prado & Simone Mendes","Sertanejo",0,3168044101,1],[2025,"Ama um Maloqueiro","Rafa & Junior & Hugo & Guilherme","Sertanejo",0,4061078581,1],[2025,"Eu Me Apaixonei","Vitinho Imperador","Arrocha",0,3240320441,1]];
+const YEARS=[];for(let y=1970;y<=2025;y++)YEARS.push(y);
+const DECADE={1970:['#c2461f','#7d2a0f','#ffd23f'],1980:['#c2185b','#6a0f3a','#7ef0ff'],1990:['#0f8b8d','#064748','#ffe14d'],2000:['#4a8f1a','#244a0a','#ffef5a'],2010:['#5b3cc4','#2b1a6e','#ffcf33'],2020:['#e08a00','#8a4a00','#fff1a8']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='umaporano.br.v1';
+let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}};
+let cur=1970,auto=true,review=false,autoTimer=null,autoIdx=0;
+
+function theme(y){const d=DECADE[Math.floor(y/10)*10]||DECADE[2020];const r=document.documentElement.style;r.setProperty('--bg',d[0]);r.setProperty('--bg2',d[1]);r.setProperty('--acc',d[2])}
+function show(id){if(id!=='year'&&id!=='dm'&&id!=='home')clearBg();clearInterval(homeT);if(id==='home')setTimeout(homeArt,50);if(id!=='year'){const l=$('#last');if(l)l.classList.remove('on')}if(id!=='dm'){clearTimeout(dmTimer)}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo(0,0);if(id!=='year')stopAll()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const yearSongs=y=>SONGS.map((s,i)=>({s,i})).filter(o=>o.s[0]===y);
+function flagHtml(s){
+  if(!s[5])return '<span class="flag" style="background:#bbb">sem Deezer</span>';
+  if(s[6]>1)return `<span class="flag" style="background:#ff7a7a">Deezer: ${s[6]}</span>`;
+  if(s[6]===1)return '<span class="flag" style="background:#9be7a6">✓ ano</span>';
+  if(s[4])return '<span class="flag">conferir</span>';
+  return '';
+}
+const coverTag=s=>`<span class="ph">${esc(s[1])}</span>`+(s[5]?`<img data-id="${s[5]}" alt="">`:'');
+
+/* ---------- áudio (prévia de 30s do Deezer, buscada na hora) ---------- */
+let cbN=0;
+function jsonp(url){return new Promise((res,rej)=>{const n='dz'+(++cbN);const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej('timeout')},8000);
+  function cleanup(){clearTimeout(t);delete window[n];sc.remove()}
+  window[n]=d=>{cleanup();res(d)};sc.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+n;sc.onerror=()=>{cleanup();rej('err')};document.head.appendChild(sc)})}
+/* fila: no máximo ~7 pedidos por segundo ao Deezer */
+let qLast=0;const queue=[];let qBusy=false;
+function enqueue(fn){return new Promise((res,rej)=>{queue.push({fn,res,rej});pump()})}
+async function pump(){if(qBusy)return;qBusy=true;while(queue.length){const j=queue.shift();const w=qLast+140-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));qLast=Date.now();j.fn().then(j.res,j.rej)}qBusy=false}
+const meta={};let covers={};try{covers=JSON.parse(localStorage.getItem(KEY+'.cov')||'{}')}catch(e){}
+function getMeta(id,{fresh=false}={}){
+  if(meta[id]&&(!fresh||meta[id].t>Date.now()-6e5))return meta[id].p;
+  const p=enqueue(()=>jsonp('https://api.deezer.com/track/'+id)).then(d=>{if(!d||d.error)throw 'erro';
+    const m={preview:d.preview,cover:d.album&&(d.album.cover_medium||d.album.cover),big:d.album&&d.album.cover_big};
+    if(m.cover&&covers[id]!==m.cover){covers[id]=m.cover;try{localStorage.setItem(KEY+'.cov',JSON.stringify(covers))}catch(e){}}return m});
+  meta[id]={p,t:Date.now()};p.catch(()=>delete meta[id]);return p}
+function fillCover(img){const id=img.dataset.id;if(!id||img.dataset.done)return;img.dataset.done=1;
+  img.addEventListener('load',()=>img.classList.add('ld'),{once:true});
+  if(covers[id]){img.src=covers[id];return}
+  getMeta(id).then(m=>{if(m.cover)img.src=m.cover}).catch(()=>{delete img.dataset.done})}
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fillCover(e.target)}}),{rootMargin:'300px'}):null;
+function hydrate(root){root.querySelectorAll('img[data-id]').forEach(img=>io?io.observe(img):fillCover(img))}
+/* ---------- motor de áudio (Web Audio): volume igualado, trecho mais forte, crossfade, barra arrastável ---------- */
+const FADE=.7,TARGET=.16;
+let SECS=6;try{SECS=+localStorage.getItem(KEY+'.secs')||6}catch(e){}
+let VOL=.8;try{const v=localStorage.getItem(KEY+'.vol');if(v!==null&&v!=='')VOL=+v}catch(e){}
+let ctx=null,bus=null,master=null,analyser=null,fdata=null;
+function ensureCtx(resume=true){
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();bus=ctx.createGain();master=ctx.createGain();master.gain.value=VOL*VOL;
+    analyser=ctx.createAnalyser();analyser.fftSize=64;analyser.smoothingTimeConstant=.78;fdata=new Uint8Array(analyser.frequencyBinCount);
+    bus.connect(master);master.connect(ctx.destination);bus.connect(analyser)}
+  if(resume&&ctx.state==='suspended')ctx.resume();return ctx}
+function setVol(v){VOL=v;try{localStorage.setItem(KEY+'.vol',v)}catch(e){}if(master)master.gain.setTargetAtTime(v*v,ctx.currentTime,.05)}
+function analyze(buf){
+  const a=buf.getChannelData(0),b=buf.numberOfChannels>1?buf.getChannelData(1):a,hop=Math.floor(buf.sampleRate*.25),n=Math.floor(a.length/hop),env=new Float32Array(n);
+  for(let k=0;k<n;k++){let s=0,c=0;for(let j=k*hop,m=j+hop;j<m;j+=8){const v=(a[j]+b[j])*.5;s+=v*v;c++}env[k]=Math.sqrt(s/c)}
+  const top=[...env].sort((x,y)=>y-x).slice(0,Math.max(1,n>>1));const loud=Math.sqrt(top.reduce((x,v)=>x+v*v,0)/top.length)||TARGET;
+  return {env,hop:.25,gain:Math.min(3,Math.max(.25,TARGET/loud))}}
+function bestStart(o,secs){
+  const e=o.env,w=Math.round(secs/o.hop);if(w>=e.length-2)return 0;
+  let s=0;for(let k=0;k<w;k++)s+=e[k];let best=s,bi=0;
+  for(let k=w;k<e.length;k++){s+=e[k]-e[k-w];if(s>best*1.03){best=s;bi=k-w+1}}
+  let st=bi;for(let k=bi;k>=Math.max(0,bi-6);k--)if(e[k]<e[st])st=k;return st*o.hop}
+const players={};let playing=-1,cur_=null,paused=null;
+function player(i){
+  if(players[i])return players[i];const s=SONGS[i];const o={};
+  const load=async(retry)=>{const m=await getMeta(s[5],{fresh:true});if(!m.preview)throw 'sem prévia';
+    const r=await fetch(m.preview).catch(()=>null);if(!r||!r.ok){if(retry){delete meta[s[5]];return load(false)}throw 'http'}return {m,r}};
+  o.ready=(s[5]?load(true):Promise.reject('sem')).then(async({m,r})=>{if(m.big){const im=new Image();im.src=m.big;o.img=im}
+    const ab=await r.arrayBuffer();ensureCtx(false);
+    const buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));return Object.assign(o,{buf},analyze(buf))});
+  o.ready.catch(()=>{delete players[i];if(s[5])delete meta[s[5]]});players[i]=o;return o}
+function prepYear(y){if(y)gameSongs(y).forEach(({i})=>player(i))}
+/* libera da memória o áudio de anos que não estão em uso (cada prévia decodificada ocupa ~10 MB) */
+function evict(keep){for(const k of Object.keys(players)){const i=+k;if(keep.includes(SONGS[i][0]))continue;if((cur_&&cur_.i===i)||(paused&&paused.i===i))continue;delete players[k]}}
+function startSrc(i,o,off,fadeIn){
+  const g=ctx.createGain(),src=ctx.createBufferSource();src.buffer=o.buf;src.connect(g);g.connect(bus);
+  const t=ctx.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.gain,t+(fadeIn?FADE:.05));src.start(t,Math.min(off,o.buf.duration-.1));
+  const c={i,o,src,g,t0:t,off};src.onended=()=>{if(cur_===c){cur_=null;playing=-1;paused=null;mark()}};cur_=c;playing=i;paused=null;mark();setBg(i);return c}
+const posOf=c=>Math.min(c.o.buf.duration,c.off+(ctx.currentTime-c.t0));
+function releaseCurrent(fade=FADE){const c=cur_;cur_=null;if(!c)return;const t=ctx.currentTime;c.src.onended=null;
+  c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+fade);try{c.src.stop(t+fade+.05)}catch(e){}}
+async function play(i,{best=false,atFrac=null}={}){
+  ensureCtx();
+  if(!best&&atFrac===null&&paused&&paused.i===i){const p=paused;startSrc(i,p.o,p.pos,true);return true}
+  releaseCurrent();paused=null;playing=i;mark();
+  let o;try{o=await player(i).ready}catch(e){if(playing===i){playing=-1;mark();toast('Essa ainda não tem prévia')}return false}
+  if(playing!==i||cur_)return false;
+  const off=atFrac!==null?atFrac*o.buf.duration:best?bestStart(o,SECS):0;
+  startSrc(i,o,off,true);return true}
+function pauseCurrent(ms=400){if(cur_)paused={i:cur_.i,o:cur_.o,pos:posOf(cur_)};playing=-1;releaseCurrent(ms/1000);mark()}
+function seek(i,f){if(!cur_||cur_.i!==i)return play(i,{atFrac:f});const o=cur_.o;releaseCurrent(.06);startSrc(i,o,f*o.buf.duration,false)}
+function stopAll(){clearTimeout(autoTimer);autoTimer=null;revealing=false;document.body.classList.remove('revealing');revealToken++;pauseCurrent();paused=null;mark()}
+function mark(){document.querySelectorAll('.card').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('play',i===playing);c.classList.toggle('paused',!!paused&&paused.i===i&&playing!==i)})}
+
+/* início: capa de um álbum aleatório da lista, trocando de tempos em tempos */
+let homeT=null,hOn=0;
+function homeArt(){clearInterval(homeT);const pick=()=>{const pool=SONGS.filter(s=>s[5]);const s=pool[Math.floor(Math.random()*pool.length)];
+    getMeta(s[5]).then(m=>{const u=m.big||m.cover;if(!u||!$('#home').classList.contains('on'))return;const imgs=[$('#hA'),$('#hB')];const nx=imgs[1-hOn];
+      nx.onload=()=>{nx.classList.add('on');imgs[hOn].classList.remove('on');hOn=1-hOn;setBg(SONGS.indexOf(s))};nx.src=u}).catch(()=>{})};
+  pick();homeT=setInterval(pick,9000)}
+/* fundo com a capa da música que está tocando, desfocada */
+let bgOn=0,bgId=null;
+function setBg(i){const id=SONGS[i][5];if(!id||id===bgId)return;bgId=id;getMeta(id).then(m=>{const u=m.big||m.cover;if(!u)return;const L=document.querySelectorAll('.art i');const nx=L[1-bgOn];
+  const im=new Image();im.onload=()=>{nx.style.backgroundImage=`url("${u}")`;nx.classList.add('on');L[bgOn].classList.remove('on');bgOn=1-bgOn;document.body.classList.add('hasart')};im.src=u}).catch(()=>{})}
+function clearBg(){bgId=null;document.querySelectorAll('.art i').forEach(x=>x.classList.remove('on'));document.body.classList.remove('hasart')}
+
+/* animação: barra de progresso, equalizador e brilho seguem o som */
+let idle=false;
+const ART_=document.querySelector('.art'),GLOW_=document.querySelector('.glow');function setLvl(v){ART_.style.setProperty('--lvl',v);GLOW_.style.setProperty('--lvl',v)}
+function loop(){requestAnimationFrame(loop);if(!cur_||!ctx){if(!idle){idle=true;setLvl(0)}return}idle=false;const c=cur_;const el=document.querySelector(`.card[data-i="${c.i}"]`);if(!el)return;
+  const p=posOf(c)/c.o.buf.duration*100;const bar=el.querySelector('.bar');if(bar&&!bar.classList.contains('drag')){bar.querySelector('i').style.width=p+'%';bar.querySelector('b').style.left=p+'%'}
+  analyser.getByteFrequencyData(fdata);let sum=0;el.querySelectorAll('.eq i').forEach((x,k)=>{const v=fdata[[1,3,5,8,12][k]]/255;sum+=v;x.style.transform=`scaleY(${(.15+v*.85).toFixed(3)})`});
+  const lv=(sum/5).toFixed(3);el.style.setProperty('--lvl',lv);setLvl(lv)}
+requestAnimationFrame(loop);
+
+/* arrastar a barra */
+let drag=null;
+const dfrac=e=>{const r=drag.b.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+function dmove(e){if(!drag)return;const f=dfrac(e);drag.f=f;drag.b.querySelector('i').style.width=f*100+'%';drag.b.querySelector('b').style.left=f*100+'%'}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-bar]');if(!b)return;e.preventDefault();drag={b,i:+b.dataset.bar,f:0};b.classList.add('drag');try{b.setPointerCapture(e.pointerId)}catch(err){}dmove(e)},true);
+document.addEventListener('pointermove',dmove);
+document.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;d.b.classList.remove('drag');seek(d.i,d.f);if(revealing&&window._step){clearTimeout(autoTimer);autoTimer=setTimeout(window._step,SECS*1000)}},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-bar]')){e.stopPropagation()}},true);
+
+/* revelação: os discos aparecem um a um, cada um tocando SECS segundos */
+let revealing=false,revealToken=0,stepId=0;
+const cards=()=>[...document.querySelectorAll('#grid .card')];
+function showCard(c){if(!c.classList.contains('hid'))return;c.classList.remove('hid');c.classList.add('in')}
+function endReveal(){revealing=false;document.body.classList.remove('revealing');clearTimeout(autoTimer);$('#hint').classList.add('off');let k=0;cards().forEach(c=>{if(c.classList.contains('hid')){c.style.animationDelay=(k++*80)+'ms';showCard(c)}});setTimeout(()=>prepYear(nextY(cur)),1500)}
+function startReveal(){
+  const tok=++revealToken;clearTimeout(autoTimer);const cs=cards();
+  if(picks[cur]!=null||!auto){cs.forEach((c,k)=>{c.style.animationDelay=(150+k*90)+'ms';showCard(c)});revealing=false;$('#hint').classList.add('off');setTimeout(()=>prepYear(nextY(cur)),1500);return}
+  revealing=true;document.body.classList.add('revealing');autoIdx=0;$('#hint').classList.remove('off');
+  const step=async()=>{if(tok!==revealToken||!revealing)return;const my=++stepId;clearTimeout(autoTimer);
+    if(autoIdx>=cs.length){endReveal();pauseCurrent(900);return}
+    const c=cs[autoIdx++];showCard(c);
+    const ok=await play(+c.dataset.i,{best:true});
+    if(tok!==revealToken||!revealing||my!==stepId)return;
+    autoTimer=setTimeout(step,ok?SECS*1000:1200)};
+  window._step=step;autoTimer=setTimeout(step,650)}
+function skipOne(){if(revealing&&window._step)window._step()}
+function skipSilent(){if(!revealing)return;pauseCurrent(300);endReveal()}
+
+/* ---------- gêneros ---------- */
+const GROUPS=[['MPB',['MPB','Bossa Nova','Frevo','Manguebeat','Marcha']],['Samba e Pagode',['Samba','Pagode','Samba e Pagode']],['Rock',['Rock','Metal']],['Pop',['Pop','Disco']],['Sertanejo',['Sertanejo']],['Forró e Piseiro',['Forró','Piseiro','Xote','Forró e Piseiro']],['Axé',['Axé']],['Brega e Arrocha',['Brega','Arrocha','Lambada','Tecnobrega','Brega e Arrocha']],['Funk',['Funk']],['Rap e Trap',['Rap','Trap','Rap e Trap']],['Soul e Samba-rock',['Soul','Samba-rock','Soul e Samba-rock']],['Reggae',['Reggae']],['Gospel',['Gospel']],['Infantil',['Infantil']]];
+const G2={};GROUPS.forEach(([g,l])=>l.forEach(x=>G2[x]=g));
+const groupOf=s=>G2[s[3]]||'Pop';
+let offG=new Set();try{offG=new Set(JSON.parse(localStorage.getItem(KEY+'.off')||'[]'))}catch(e){}
+const okSong=s=>!offG.has(groupOf(s));
+const force=s=>s[7]||3;
+function gameSongs(y){return yearSongs(y).filter(o=>okSong(o.s)).map((o,k)=>({...o,k})).sort((a,b)=>force(b.s)-force(a.s)||a.k-b.k).slice(0,10)}
+let AY=YEARS;function calcYears(){AY=YEARS.filter(y=>gameSongs(y).length>0)}
+const nextY=y=>AY.find(v=>v>y),prevY=y=>[...AY].reverse().find(v=>v<y);
+const groupCount=g=>SONGS.filter(s=>groupOf(s)===g).length;
+function genLabel(){const on=GROUPS.filter(([g])=>!offG.has(g)&&groupCount(g)>0);const tot=GROUPS.filter(([g])=>groupCount(g)>0).length;return on.length===tot?'Todos':on.map(([g])=>g).join(', ')}
+function openGen(){renderGen();$('#genpick').classList.add('on')}
+function renderGen(warn){const avail=GROUPS.filter(([g])=>groupCount(g)>0);
+  $('#gchips').innerHTML=GROUPS.map(([g])=>{const n=groupCount(g);return `<button class="gc${!offG.has(g)&&n?' on':''}" data-gen="${esc(g)}"${n?'':' disabled title="Ainda sem músicas"'}>${esc(g)} <em>${n}</em></button>`}).join('');
+  const on=avail.filter(([g])=>!offG.has(g)).length;calcYears();
+  $('#ginfo').innerHTML=warn?'<span class="gwarn">Precisa ficar com pelo menos 2 gêneros.</span>':`${on} de ${avail.length} gêneros · ${AY.length} anos com músicas`;
+  $('#genLbl').textContent=genLabel()}
+function toggleGen(g){const avail=GROUPS.filter(([x])=>groupCount(x)>0).map(([x])=>x);
+  if(offG.has(g))offG.delete(g);else{const on=avail.filter(x=>!offG.has(x)).length;if(on<=2){renderGen(true);return}offG.add(g)}
+  try{localStorage.setItem(KEY+'.off',JSON.stringify([...offG]))}catch(e){}renderGen();updHome()}
+
+/* ---------- online (Supabase): votos, ranking e sugestões ---------- */
+const ONLINE={url:'',key:''}; /* cole aqui a Project URL e a anon public key do Supabase */
+const online=()=>!!(ONLINE.url&&ONLINE.key);
+const SID=(()=>{try{let v=localStorage.getItem(KEY+'.sid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem(KEY+'.sid',v)}return v}catch(e){return 'anon-'+Math.random()}})();
+const n2=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const skey=s=>n2(s[1])+'|'+n2(s[2]);
+async function api(path,opt={}){const r=await fetch(ONLINE.url.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:ONLINE.key,Authorization:'Bearer '+ONLINE.key,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('http '+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}
+function sendVote(i){if(!online())return;const s=SONGS[i];api('votes?on_conflict=session_id,year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({session_id:SID,year:s[0],song_key:skey(s)})}).then(()=>{countsAt=0;if(cur===s[0])showPct(s[0])}).catch(()=>{})}
+let countsCache=null,countsAt=0;
+async function getCounts(){if(!online())return null;if(countsCache&&Date.now()-countsAt<45000)return countsCache;
+  const rows=await api('vote_counts?select=year,song_key,n&limit=20000');const m={};(rows||[]).forEach(r=>{(m[r.year]=m[r.year]||{})[r.song_key]=r.n});countsCache=m;countsAt=Date.now();return m}
+function showPct(y){if(!online()||picks[y]==null)return;getCounts().then(m=>{const c=(m&&m[y])||{};const tot=Object.values(c).reduce((a,b)=>a+b,0)||1;
+  document.querySelectorAll('#grid .card').forEach(el=>{const s=SONGS[+el.dataset.i];const p=Math.round((c[skey(s)]||0)/tot*100);const pc=el.querySelector('.pct');if(!pc)return;pc.innerHTML=`<i><b style="width:0"></b></i><span>${p}%</span>`;pc.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>{pc.querySelector('b').style.width=p+'%'}))})}).catch(()=>{})}
+
+/* ---------- ranking ---------- */
+const byKey={};SONGS.forEach((s,i)=>{byKey[skey(s)+'#'+s[0]]=i});
+async function openRank(){show('rank');theme(1990);const body=$('#rankBody');
+  if(!online()){body.innerHTML=`<div class="off"><b>O ranking aparece quando o site estiver online.</b><br>Ele soma as escolhas de todo mundo que jogar. Enquanto isso, veja a sua trilha em “Minha trilha”.</div>`;return}
+  body.innerHTML='<p style="color:var(--muted)">Carregando votos…</p>';
+  let m;try{m=await getCounts()}catch(e){body.innerHTML='<div class="off">Não deu para carregar o ranking agora. Tente de novo em instantes.</div>';return}
+  const rowsFor=y=>Object.entries(m[y]||{}).map(([k,n])=>({i:byKey[k+'#'+y],n})).filter(x=>x.i!=null).sort((a,b)=>b.n-a.n);
+  const total=Object.values(m).reduce((a,c)=>a+Object.values(c).reduce((x,y)=>x+y,0),0);
+  $('#rankLead').textContent=total?`${total.toLocaleString('pt-BR')} escolhas até agora. A porcentagem é sobre quem escolheu naquele ano.`:'Ainda não tem votos. Jogue e seja o primeiro!';
+  const decs=[1970,1980,1990,2000,2010,2020];
+  const lead=decs.map(dd=>{let best=null;YEARS.filter(y=>Math.floor(y/10)*10===dd).forEach(y=>{const r=rowsFor(y)[0];if(r&&(!best||r.n>best.n))best=r});
+    if(!best)return '';const s=SONGS[best.i];return `<div class="lead"><h4>Anos ${String(dd).slice(2)}</h4><div class="cv">${coverTag(s)}</div><b>${esc(s[1])}</b><small>${esc(s[2])} · ${s[0]} · ${best.n.toLocaleString('pt-BR')} votos</small></div>`}).join('');
+  const yrs=YEARS.map(y=>{const r=rowsFor(y);if(!r.length)return '';const tot=r.reduce((a,b)=>a+b.n,0);
+    const rows=r.map((x,k)=>{const s=SONGS[x.i];const p=x.n/tot*100;return `<div class="rrow${picks[y]===x.i?' me':''}"${k>=5?' hidden':''}><span class="n">${k+1}</span><span class="cv">${coverTag(s)}</span><div class="tt">${esc(s[1])}<small>${esc(s[2])}</small><div class="bar2" style="width:${Math.max(2,p)}%"></div></div><span class="pc">${p.toFixed(1).replace('.',',')}% · ${x.n}</span></div>`}).join('');
+    return `<div class="ryear"><div><b>${y}</b><small>${tot.toLocaleString('pt-BR')} escolhas</small></div><div>${rows}${r.length>5?`<button class="more" data-more>Mostrar mais ${r.length-5}</button>`:''}</div></div>`}).join('');
+  body.innerHTML=(lead?`<div class="leaders">${lead}</div>`:'')+yrs;hydrate(body)}
+
+/* ---------- sugestões ---------- */
+function openSug(){show('sug');theme(2000);$('#sugMsg').textContent='';
+  $('#sugAno').innerHTML='<option value="">Escolha</option>'+[...YEARS].reverse().map(y=>`<option>${y}</option>`).join('');
+  $('#sugGen').innerHTML=GROUPS.map(([g])=>`<option>${esc(g)}</option>`).join('')}
+$('#sugForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const o=Object.fromEntries(f.entries());o.ano=+o.ano;
+  if(!o.titulo.trim()||!o.artista.trim()||!o.ano){$('#sugMsg').textContent='Preencha música, artista e ano.';return}
+  let sent=[];try{sent=JSON.parse(localStorage.getItem(KEY+'.sug')||'[]')}catch(err){}
+  const today=new Date().toDateString();if(sent.filter(x=>x.d===today).length>=15){$('#sugMsg').textContent='Limite de sugestões por hoje atingido. Valeu!';return}
+  if(!online()){sent.push({...o,d:today});try{localStorage.setItem(KEY+'.sug',JSON.stringify(sent))}catch(err){}$('#sugMsg').textContent='Anotado! O envio para a gente funciona quando o site estiver online.';e.target.reset();return}
+  $('#sugMsg').textContent='Enviando…';
+  try{await api('suggestions',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({titulo:o.titulo.trim(),artista:o.artista.trim(),ano:o.ano,genero:o.genero,obs:(o.obs||'').trim(),session_id:SID})});
+    sent.push({d:today});try{localStorage.setItem(KEY+'.sug',JSON.stringify(sent))}catch(err){}$('#sugMsg').textContent='Sugestão enviada. Obrigado!';e.target.reset()}
+  catch(err){$('#sugMsg').textContent='Não deu para enviar agora. Tente de novo.'}});
+
+/* ---------- card ---------- */
+function cardHtml(i,{hid=false,action='save',label='Escolher',picked=false,year=false}={}){const s=SONGS[i];
+  return `<div class="card${hid?' hid':''}${picked?' picked':''}" data-i="${i}">
+      ${year?`<span class="yr">${s[0]}</span>`:''}
+      <button class="cov" data-play="${i}" aria-label="Tocar ${esc(s[1])}"><span class="vin"><span class="rec"></span></span>${coverTag(s)}
+        <span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span class="bar" data-bar="${i}"><i></i><b></b></span><span class="pp"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>
+      <div class="meta"><div class="t" title="${esc(s[1])}">${esc(s[1])}${review?flagHtml(s):''}</div><div class="a">${esc(s[2])}${review?' · '+esc(s[3]):''}</div>
+      <div class="pct"></div>
+      <button class="save" data-${action}="${i}">${label}</button></div></div>`}
+function wireCovers(root){hydrate(root);root.querySelectorAll('img[data-id]').forEach(img=>{img.addEventListener('load',()=>img.closest('.cov')&&img.closest('.cov').style.setProperty('--img',`url("${img.src}")`));fillCover(img)})}
+
+/* ---------- mata-mata ---------- */
+let dm=null,dmTimer=null;const RN={512:'Rodada de 512',256:'Rodada de 256',128:'Rodada de 128',64:'Rodada de 64',32:'Rodada de 32',16:'Oitavas',8:'Quartas',4:'Semifinal',2:'Final'};
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+let dmSize=16;
+function openDm(){show('dm');theme(1990);stopAll();$('#grid').innerHTML='';dm=null;$('#dmTopR').innerHTML='';
+  const mine=Object.values(picks).filter(i=>SONGS[i]&&okSong(SONGS[i]));
+  $('#dmBody').innerHTML=`<h2 class="h2">Mata-mata</h2><p style="color:var(--muted);max-width:60ch;margin:0 0 14px">Duas músicas por vez. Ouça, escolha a melhor e siga até sobrar uma.</p>
+  <div class="sizes">Tamanho: ${[8,16,32,64,128,999].map(n=>`<button class="chip${n===dmSize?' on':''}" data-dmsize="${n}">${n===999?'Todas':n+' músicas'}</button>`).join('')}</div>
+  <div class="dmset">
+    <button class="btn big" data-dmgo="mine"${mine.length<4?' disabled style="opacity:.45"':''}>Com as minhas escolhas <span>${mine.length} músicas</span></button>
+    <button class="btn" data-dmgo="all">Sorteio geral <span>de todos os anos</span></button>
+    <div class="decs">${[1970,1980,1990,2000,2010,2020].map(dd=>`<button class="chip" data-dmgo="d${dd}">Só anos ${String(dd).slice(2)}</button>`).join('')}</div>
+  </div>${mine.length<4?'<p style="color:var(--muted);font-size:14px">Escolha pelo menos 4 anos no jogo para usar as suas escolhas.</p>':''}`}
+function dmStart(src){let pool;
+  if(src==='mine')pool=Object.values(picks).filter(i=>SONGS[i]&&okSong(SONGS[i]));
+  else{const ys=src==='all'?AY:AY.filter(y=>Math.floor(y/10)*10===+src.slice(1));pool=[];ys.forEach(y=>gameSongs(y).forEach(o=>pool.push(o.i)))}
+  pool=shuffle([...new Set(pool)]);let size=2;while(size*2<=Math.min(dmSize,pool.length))size*=2;
+  if(pool.length<2){toast('Poucas músicas para montar o mata-mata');return}
+  dm={cur:pool.slice(0,size),next:[],k:0,path:[]};dmMatch()}
+function dmMatch(){clearTimeout(dmTimer);stopAll();
+  if(dm.k>=dm.cur.length){dm.cur=dm.next;dm.next=[];dm.k=0}
+  if(dm.cur.length===1)return dmChamp(dm.cur[0]);
+  const a=dm.cur[dm.k],b=dm.cur[dm.k+1],tot=dm.cur.length/2,num=dm.k/2+1;
+  $('#dmTopR').innerHTML=`<button class="chip" data-dmquit>Recomeçar</button>`;
+  $('#dmBody').innerHTML=`<div class="dmhead"><h2 class="dmround">${RN[dm.cur.length]||'Rodada'}</h2><span class="dmprog">Jogo ${num} de ${tot}</span></div>
+    <div class="vs">${cardHtml(a,{action:'dmwin',year:true})}<span class="vsx">vs</span>${cardHtml(b,{action:'dmwin',year:true})}</div>`;
+  wireCovers($('#dmBody'));player(a);player(b);
+  if(auto){dmTimer=setTimeout(async()=>{if(!dm)return;await play(a,{best:true});dmTimer=setTimeout(async()=>{if(!dm)return;await play(b,{best:true});dmTimer=setTimeout(()=>pauseCurrent(800),SECS*1000)},SECS*1000)},500)}}
+function dmWin(i){if(!dm)return;clearTimeout(dmTimer);const a=dm.cur[dm.k],b=dm.cur[dm.k+1];dm.next.push(i);dm.path.push([a,b,i]);dm.k+=2;
+  document.querySelectorAll('#dmBody .card').forEach(c=>{c.style.transition='opacity .35s,transform .35s';if(+c.dataset.i!==i){c.style.opacity=.15;c.style.transform='scale(.92)'}else c.classList.add('picked')});
+  setTimeout(dmMatch,650)}
+function dmChamp(i){const s=SONGS[i];stopAll();$('#dmTopR').innerHTML='';
+  $('#dmBody').innerHTML=`<div class="champ"><span class="dmprog">Sua campeã</span><div class="cv">${coverTag(s)}</div><h3>${esc(s[1])}</h3><p style="margin:0;color:var(--muted);font-weight:700">${esc(s[2])} · ${s[0]}</p>
+    <div class="row" style="justify-content:center"><button class="chip on" data-dmplay="${i}">Ouvir</button><button class="chip" data-dmcopy="${i}">Copiar resultado</button><button class="chip" data-dmquit>Jogar de novo</button></div><span class="copied" id="dmMsg"></span></div>`;
+  hydrate($('#dmBody'));play(i,{best:true});dm=null}
+
+/* ---------- tela do ano ---------- */
+function renderYear(y){
+  if(window.scrollY>40)window.scrollTo({top:0,behavior:'smooth'});
+  cur=y;theme(y);stopAll();
+  $('#ybig').innerHTML=String(y).split('').map((d,k)=>`<i style="animation-delay:${k*70}ms">${d}</i>`).join('');
+  const done=AY.filter(v=>picks[v]!=null).length;
+  $('#ysub').textContent=picks[y]!=null?'Você já escolheu uma deste ano. Pode trocar se quiser.':`Ouça e escolha só uma. ${done} de ${AY.length} anos escolhidos.`;
+  const list=gameSongs(y);
+  $('#grid').className='grid';
+  $('#grid').innerHTML=list.length?list.map(({i})=>cardHtml(i,{hid:true,picked:picks[y]===i,label:picks[y]===i?'Escolhida ✓':'Escolher'})).join(''):'<div class="empty">Nenhuma música dos gêneros escolhidos neste ano.</div>';
+  const pv=prevY(y),nx=nextY(y);$('#bPrev').disabled=!pv;$('#bPrev').style.opacity=pv?1:.4;
+  $('#bNext').textContent=nx?'Pular este ano ›':'Ver minha trilha ›';
+  wireCovers($('#grid'));
+  const ny=nextY(y);evict([y,ny]);prepYear(y);startReveal();showPct(y);
+}
+function showLast(i){const s=SONGS[i];const el=$('#last');el.classList.remove('on');void el.offsetWidth;
+  el.innerHTML=`<span class="lc">${coverTag(s)}</span><span><small>Escolhida em ${s[0]}</small><b>${esc(s[1])}</b><span class="ar">${esc(s[2])}</span></span>`;
+  el.classList.add('on');el.querySelectorAll('img[data-id]').forEach(fillCover)}
+function save(i){const y=SONGS[i][0];picks[y]=i;store();stopAll();
+  $('#grid').classList.add('chosen');document.querySelectorAll('.card').forEach(c=>{const on=+c.dataset.i===i;c.classList.toggle('picked',on);c.querySelector('.save').textContent=on?'Escolhida ✓':'Escolher'});
+  showLast(i);sendVote(i);
+  setTimeout(()=>{if(cur!==y)return;const nx=nextY(y);nx?renderYear(nx):openMine()},1100)}
+
+/* ---------- minha trilha ---------- */
+function openMine(){show('mine');theme(cur);
+  const n=Object.keys(picks).length;
+  $('#mineLead').textContent=n?`${n} de 56 anos escolhidos. Clique num ano para trocar a escolha.`:'Você ainda não escolheu nenhuma. Comece em 1970!';
+  $('#tiles').innerHTML=YEARS.map(y=>{const i=picks[y];if(i==null)return `<button class="tile empty" data-go="${y}">${y}</button>`;const s=SONGS[i];
+    return `<button class="tile" data-go="${y}">${coverTag(s)}<span class="yr">${y}</span><span class="lbl"><b>${esc(s[1])}</b><br>${esc(s[2])}</span></button>`}).join('');hydrate($('#tiles'))}
+function mineText(){return 'Minha trilha no Uma Por Ano — umaporano.com\n'+YEARS.filter(y=>picks[y]!=null).map(y=>`${y} — ${SONGS[picks[y]][1]} (${SONGS[picks[y]][2]})`).join('\n')}
+
+/* ---------- lista completa ---------- */
+function openList(){show('list');theme(1970);
+  const decs=[1970,1980,1990,2000,2010,2020];
+  $('#listBody').innerHTML=decs.map(d=>`<div class="dec"><h3>Anos ${String(d).slice(2)}</h3>${YEARS.filter(y=>Math.floor(y/10)*10===d).map(y=>`<div class="ly"><b>${y}</b><div class="songs">${yearSongs(y).map(({s})=>`<div class="song">${s[5]?`<span class="cv">${coverTag(s)}</span>`:'<span class="noimg"></span>'}<div><b>${esc(s[1])}</b>${flagHtml(s)}<small>${esc(s[2])} · ${esc(s[3])}</small></div></div>`).join('')}</div></div>`).join('')}</div>`).join('');hydrate($('#listBody'))}
+
+/* ---------- eventos ---------- */
+let holdT=null,held=false;
+const ctl='.chip,.cov,.save,.secs,.vol,.bar,.ypick,button,input';
+document.addEventListener('pointerdown',e=>{held=false;if(!revealing||e.target.closest(ctl))return;holdT=setTimeout(()=>{held=true;skipSilent()},450)});
+document.addEventListener('pointerup',()=>clearTimeout(holdT));
+document.addEventListener('click',e=>{
+  if(held){held=false;return}
+  if(!e.target.closest('.secs,#bSecs'))$('#secsPop').classList.remove('on');
+  if(e.target.closest('[data-bar],.vol'))return;
+  const p=e.target.closest('[data-play]');
+  if(p){const i=+p.dataset.play;if(revealing){skipOne();return}playing===i?pauseCurrent(300):play(i);return}
+  if(revealing&&$('#year').classList.contains('on')&&!e.target.closest(ctl)){skipOne();return}
+  const sc=e.target.closest('[data-secs]');if(sc){SECS=+sc.dataset.secs;try{localStorage.setItem(KEY+'.secs',SECS)}catch(err){}updSecs();$('#secsPop').classList.remove('on');return}
+  const sv=e.target.closest('[data-save]');if(sv){save(+sv.dataset.save);return}
+  const gn=e.target.closest('[data-gen]');if(gn){toggleGen(gn.dataset.gen);return}
+  const dw=e.target.closest('[data-dmwin]');if(dw){dmWin(+dw.dataset.dmwin);return}
+  const dg=e.target.closest('[data-dmgo]');if(dg){dmStart(dg.dataset.dmgo);return}
+  const ds=e.target.closest('[data-dmsize]');if(ds){dmSize=+ds.dataset.dmsize;openDm();return}
+  if(e.target.closest('[data-dmquit]')){openDm();return}
+  const dpl=e.target.closest('[data-dmplay]');if(dpl){const i=+dpl.dataset.dmplay;cur_&&cur_.i===i?pauseCurrent(300):play(i);return}
+  const dc=e.target.closest('[data-dmcopy]');if(dc){const s=SONGS[+dc.dataset.dmcopy];navigator.clipboard.writeText(`Minha campeã no mata-mata do Uma Por Ano: ${s[1]} (${s[2]}, ${s[0]}) — umaporano.com`).then(()=>$('#dmMsg').textContent='Copiado!',()=>$('#dmMsg').textContent='Não deu pra copiar aqui');return}
+  const mo=e.target.closest('[data-more]');if(mo){mo.parentElement.querySelectorAll('.rrow[hidden]').forEach(r=>r.hidden=false);mo.remove();return}
+  const g=e.target.closest('[data-go]');if(g){show('year');renderYear(+g.dataset.go);return}
+  if(e.target.closest('.bBack')){show('home');theme(1970)}
+});
+$('#bStart').onclick=()=>{calcYears();if(!AY.length){toast('Nenhuma música nesses gêneros');return}show('year');const first=AY.find(y=>picks[y]==null);renderYear(first&&AY.some(y=>picks[y]!=null)?first:AY[0])};
+$('#bGen').onclick=openGen;$('#gclose').onclick=()=>$('#genpick').classList.remove('on');$('#gall').onclick=()=>{offG.clear();try{localStorage.setItem(KEY+'.off','[]')}catch(e){}renderGen();updHome()};
+$('#genpick').addEventListener('click',e=>{if(e.target.id==='genpick')$('#genpick').classList.remove('on')});
+$('#bDm').onclick=openDm;$('#bRank').onclick=openRank;$('#bSug').onclick=openSug;
+function openYears(){const rows=[1970,1980,1990,2000,2010,2020].map(dd=>`<div class="drow"><b>${String(dd).slice(2)}</b>${YEARS.filter(y=>Math.floor(y/10)*10===dd).map(y=>`<button class="yb${picks[y]!=null?' s':''}${y===cur&&$('#year').classList.contains('on')?' c':''}" data-pick="${y}"${AY.includes(y)?'':' disabled style="opacity:.25"'}>${y}</button>`).join('')}</div>`).join('');$('#yrows').innerHTML=rows;$('#ypick').classList.add('on')}
+$('#bJump').onclick=openYears;$('#bYears').onclick=openYears;$('#yclose').onclick=()=>$('#ypick').classList.remove('on');
+$('#ypick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){e.stopPropagation();$('#ypick').classList.remove('on');show('year');renderYear(+b.dataset.pick);return}if(e.target.id==='ypick')$('#ypick').classList.remove('on')});
+$('#bMine').onclick=openMine;$('#bSecs').onclick=()=>$('#secsPop').classList.toggle('on');$('#bList').onclick=openList;
+$('#bHome').onclick=()=>{show('home');theme(1970);updHome()};
+$('#bPrev').onclick=()=>{const p=prevY(cur);p&&renderYear(p)};
+$('#bNext').onclick=()=>{const n=nextY(cur);n?renderYear(n):openMine()};
+$('#bAuto').onclick=e=>{auto=!auto;e.currentTarget.classList.toggle('on',auto);e.currentTarget.setAttribute('aria-pressed',auto);if(!auto&&revealing)skipSilent()};
+$('#bReview').onclick=e=>{review=!review;e.currentTarget.classList.toggle('on',review);e.currentTarget.setAttribute('aria-pressed',review);renderYear(cur)};
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(mineText());$('#copyMsg').textContent='Copiado!'}catch(err){$('#copyMsg').textContent='Não deu pra copiar aqui'}setTimeout(()=>$('#copyMsg').textContent='',2000)};
+$('#bReset').onclick=()=>{if($('#bReset').dataset.c){picks={};store();delete $('#bReset').dataset.c;$('#bReset').textContent='Começar de novo';openMine();updHome()}else{$('#bReset').dataset.c=1;$('#bReset').textContent='Tem certeza? Clique de novo'}};
+document.addEventListener('keydown',e=>{if(!$('#year').classList.contains('on'))return;
+  if(e.key===' '&&revealing){e.preventDefault();skipOne();return}
+  if(e.key===' '){e.preventDefault();if(cur_)pauseCurrent(250);else if(paused)play(paused.i)}
+  if(e.key==='ArrowRight'){const n=nextY(cur);n&&renderYear(n)}if(e.key==='ArrowLeft'){const p=prevY(cur);p&&renderYear(p)}});
+function updSecs(){$('#bSecs').textContent=(SECS>=30?'Prévia inteira':SECS+'s por música');$('#secsPop .opts').innerHTML=[3,5,8,10,15,30].map(v=>`<button class="o${v===SECS?' on':''}" data-secs="${v}">${v>=30?'Inteira':v+'s'}</button>`).join('')}
+function updHome(){calcYears();const n=AY.filter(y=>picks[y]!=null).length;$('#mineCount').textContent=n+'/'+AY.length;const first=AY.find(y=>picks[y]==null);
+  $('#bStart').firstChild.textContent=n&&first?`Continuar em ${first} `:`Começar em ${AY[0]||1970} `;$('#genLbl').textContent=genLabel();$('#listCount').textContent=SONGS.length+' músicas'}
+$('#bAuto').classList.add('on');
+const vi=$('#vol');vi.value=VOL;vi.style.setProperty('--v',VOL*100+'%');vi.addEventListener('input',()=>{setVol(+vi.value);vi.style.setProperty('--v',vi.value*100+'%')});
+theme(1970);updHome();updSecs();homeArt();
+}
+</script>
+</body>
+</html>
