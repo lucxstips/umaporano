@@ -33,6 +33,7 @@ main{position:relative;z-index:1}
 .view{display:none}.view.on{display:block}
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .nav{background:rgba(20,12,9,.82)!important}.credit{background:rgba(20,12,9,.6)}.last{background:rgba(20,12,9,.6)!important}.pp{background:rgba(0,0,0,.72)!important}.ypick{background:rgba(10,6,4,.82)!important}
+@media (hover:none),(pointer:coarse){#hint{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -707,17 +708,17 @@ function openList(){show('list');theme(1970);
   $('#listBody').innerHTML=decs.map(d=>`<div class="dec"><h3>Anos ${String(d).slice(2)}</h3>${YEARS.filter(y=>Math.floor(y/10)*10===d).map(y=>`<div class="ly"><b>${y}</b><div class="songs">${yearSongs(y).filter(o=>okSong(o.s)).map(({s})=>`<div class="song">${s[5]?`<span class="cv">${coverTag(s)}</span>`:'<span class="noimg"></span>'}<div><b>${esc(s[1])}</b>${flagHtml(s)}<small>${esc(s[2])} · ${esc(s[3])}</small></div></div>`).join('')}</div></div>`).join('')}</div>`).join('');hydrate($('#listBody'))}
 
 /* ---------- eventos ---------- */
-let holdT=null,held=false;
+let holdT=null,held=false;const TOUCH=matchMedia('(hover:none),(pointer:coarse)').matches;
 const ctl='.chip,.cov,.save,.secs,.vol,.bar,.ypick,button,input';
-document.addEventListener('pointerdown',e=>{held=false;if(!revealing||e.target.closest(ctl))return;holdT=setTimeout(()=>{held=true;skipSilent()},450)});
-document.addEventListener('pointerup',()=>clearTimeout(holdT));
+document.addEventListener('pointerdown',e=>{held=false;if(TOUCH||e.pointerType==='touch'||!revealing||e.target.closest(ctl))return;holdT=setTimeout(()=>{held=true;skipSilent()},450)});
+['pointerup','pointercancel','pointermove','scroll'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(holdT),{passive:true}));
 document.addEventListener('click',e=>{
   if(held){held=false;return}
   if(!e.target.closest('.secs,#bSecs'))$('#secsPop').classList.remove('on');
   if(e.target.closest('[data-bar],.vol'))return;
   const p=e.target.closest('[data-play]');
-  if(p){const i=+p.dataset.play;if(revealing){skipOne();return}playing===i?pauseCurrent(300):play(i);return}
-  if(revealing&&$('#year').classList.contains('on')&&!e.target.closest(ctl)){skipOne();return}
+  if(p){const i=+p.dataset.play;if(revealing){if(!TOUCH)skipOne();return}playing===i?pauseCurrent(300):play(i);return}
+  if(revealing&&$('#year').classList.contains('on')&&!e.target.closest(ctl)){if(!TOUCH)skipOne();return}
   const sc=e.target.closest('[data-secs]');if(sc){SECS=+sc.dataset.secs;try{localStorage.setItem(KEY+'.secs',SECS)}catch(err){}updSecs();$('#secsPop').classList.remove('on');return}
   const sv=e.target.closest('[data-save]');if(sv){save(+sv.dataset.save);return}
   const gn=e.target.closest('[data-gen]');if(gn){toggleGen(gn.dataset.gen);return}
