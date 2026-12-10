@@ -453,6 +453,7 @@ const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEac
 function hydrate(root){root.querySelectorAll('img[data-id]').forEach(img=>io?io.observe(img):fillCover(img))}
 /* ---------- motor de áudio (Web Audio): volume igualado, trecho mais forte, crossfade, barra arrastável ---------- */
 const FADE=.7,TARGET=.16;
+let dmFull=false;try{dmFull=localStorage.getItem(KEY+'.dmfull')==='1'}catch(e){}
 let SECS=6;try{SECS=+localStorage.getItem(KEY+'.secs')||6}catch(e){}
 let VOL=.8;try{const v=localStorage.getItem(KEY+'.vol');if(v!==null&&v!=='')VOL=+v}catch(e){}
 let ctx=null,bus=null,master=null,analyser=null,fdata=null;
@@ -666,11 +667,13 @@ function dmMatch(){clearTimeout(dmTimer);stopAll();
   if(dm.k>=dm.cur.length){dm.cur=dm.next;dm.next=[];dm.k=0}
   if(dm.cur.length===1)return dmChamp(dm.cur[0]);
   const a=dm.cur[dm.k],b=dm.cur[dm.k+1],tot=dm.cur.length/2,num=dm.k/2+1;
-  $('#dmTopR').innerHTML=`<button class="chip" data-dmquit>Recomeçar</button>`;
+  $('#dmTopR').innerHTML=`<span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><label class="vol" title="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input class="volx" type="range" min="0" max="1" step="0.01" aria-label="Volume" value="${VOL}" style="--v:${VOL*100}%"></label><button class="chip${dmFull?' on':''}" data-dmfull aria-pressed="${dmFull}">${dmFull?'Música inteira':'Só o refrão'}</button><button class="chip" data-dmquit>Recomeçar</button></span>`;
   $('#dmBody').innerHTML=`<div class="dmhead"><h2 class="dmround">${RN[dm.cur.length]||'Rodada'}</h2><span class="dmprog">Jogo ${num} de ${tot}</span></div>
     <div class="vs">${cardHtml(a,{action:'dmwin',year:true})}<span class="vsx">vs</span>${cardHtml(b,{action:'dmwin',year:true})}</div>`;
   wireCovers($('#dmBody'));player(a);player(b);
-  if(auto){dmTimer=setTimeout(async()=>{if(!dm)return;await play(a,{best:true});dmTimer=setTimeout(async()=>{if(!dm)return;await play(b,{best:true});dmTimer=setTimeout(()=>pauseCurrent(800),SECS*1000)},SECS*1000)},500)}}
+  if(auto)dmAuto(a,b)}
+function dmAuto(a,b){clearTimeout(dmTimer);const dur=i=>{const o=players[i];return dmFull?((o&&o.buf?o.buf.duration:30)*1000-300):SECS*1000};
+  dmTimer=setTimeout(async()=>{if(!dm)return;await play(a,{best:!dmFull,atFrac:dmFull?0:null});dmTimer=setTimeout(async()=>{if(!dm)return;await play(b,{best:!dmFull,atFrac:dmFull?0:null});dmTimer=setTimeout(()=>pauseCurrent(800),dur(b))},dur(a))},500)}
 function dmWin(i){if(!dm)return;clearTimeout(dmTimer);const a=dm.cur[dm.k],b=dm.cur[dm.k+1];dm.next.push(i);dm.path.push([a,b,i]);dm.k+=2;
   document.querySelectorAll('#dmBody .card').forEach(c=>{c.style.transition='opacity .35s,transform .35s';if(+c.dataset.i!==i){c.style.opacity=.15;c.style.transform='scale(.92)'}else c.classList.add('picked')});
   setTimeout(dmMatch,650)}
@@ -724,7 +727,7 @@ document.addEventListener('click',e=>{
   if(held){held=false;return}
   if(!e.target.closest('.secs,#bSecs'))$('#secsPop').classList.remove('on');
   if(e.target.closest('[data-bar],.vol'))return;
-  const p=e.target.closest('[data-play]');
+  const p=e.target.closest('[data-play]');if(p&&$('#dm').classList.contains('on'))clearTimeout(dmTimer);
   if(p){const i=+p.dataset.play;if(revealing){if(!TOUCH)skipOne();return}playing===i?pauseCurrent(300):play(i);return}
   if(revealing&&$('#year').classList.contains('on')&&!e.target.closest(ctl)){if(!TOUCH)skipOne();return}
   const sc=e.target.closest('[data-secs]');if(sc){SECS=+sc.dataset.secs;try{localStorage.setItem(KEY+'.secs',SECS)}catch(err){}updSecs();$('#secsPop').classList.remove('on');return}
@@ -734,6 +737,7 @@ document.addEventListener('click',e=>{
   const dg=e.target.closest('[data-dmgo]');if(dg){dmStart(dg.dataset.dmgo);return}
   const ds=e.target.closest('[data-dmsize]');if(ds){dmSize=+ds.dataset.dmsize;openDm();return}
   if(e.target.closest('[data-dmquit]')){openDm();return}
+  if(e.target.closest('[data-dmfull]')){dmFull=!dmFull;try{localStorage.setItem(KEY+'.dmfull',dmFull?'1':'0')}catch(err){}const b=e.target.closest('[data-dmfull]');b.classList.toggle('on',dmFull);b.setAttribute('aria-pressed',dmFull);b.textContent=dmFull?'Música inteira':'Só o refrão';if(dm&&auto){const a=dm.cur[dm.k],c=dm.cur[dm.k+1];if(a!=null&&c!=null)dmAuto(a,c)}return}
   const dpl=e.target.closest('[data-dmplay]');if(dpl){const i=+dpl.dataset.dmplay;cur_&&cur_.i===i?pauseCurrent(300):play(i);return}
   const dc=e.target.closest('[data-dmcopy]');if(dc){const s=SONGS[+dc.dataset.dmcopy];navigator.clipboard.writeText(`Minha campeã no mata-mata do Uma Por Ano: ${s[1]} (${s[2]}, ${s[0]}) — umaporano.com`).then(()=>$('#dmMsg').textContent='Copiado!',()=>$('#dmMsg').textContent='Não deu pra copiar aqui');return}
   const mo=e.target.closest('[data-more]');if(mo){mo.parentElement.querySelectorAll('.rrow[hidden]').forEach(r=>r.hidden=false);mo.remove();return}
@@ -764,6 +768,7 @@ function updHome(){calcYears();const n=AY.filter(y=>picks[y]!=null).length;$('#m
   $('#bStart').firstChild.textContent=n&&first?`Continuar em ${first} `:`Começar em ${AY[0]||1970} `;$('#genLbl').textContent=genLabel();$('#listCount').textContent=SONGS.length+' músicas'}
 $('#bAuto').classList.add('on');
 const vi=$('#vol');vi.value=VOL;vi.style.setProperty('--v',VOL*100+'%');vi.addEventListener('input',()=>{setVol(+vi.value);vi.style.setProperty('--v',vi.value*100+'%')});
+document.addEventListener('input',e=>{const x=e.target.closest('.volx');if(!x)return;setVol(+x.value);x.style.setProperty('--v',x.value*100+'%');vi.value=x.value;vi.style.setProperty('--v',x.value*100+'%')});
 theme(1970);updHome();updSecs();homeArt();
 }
 </script>
