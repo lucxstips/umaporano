@@ -58,9 +58,11 @@ main{position:relative;z-index:1}
 .sleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .sleeve img.on{opacity:1}
 .sleeve:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.28),transparent 45%),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.18));pointer-events:none}
-.disc{position:absolute;inset:8% 0 8% 26%;border-radius:50%;background:repeating-radial-gradient(circle,#141010 0 2px,#221a17 2px 4px);box-shadow:0 20px 50px rgba(0,0,0,.4);animation:spin 3.2s linear infinite}
-.disc:before{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--acc);box-shadow:inset 0 0 0 6px rgba(0,0,0,.15)}
-.disc:after{content:"";position:absolute;inset:48.5%;border-radius:50%;background:#141010}
+.disc{position:absolute;top:8%;right:0;width:84%;aspect-ratio:1;border-radius:50%;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.disc .dgr{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 33%,#0d0b0a 33.5%,#0d0b0a 34.5%,transparent 35%),repeating-radial-gradient(circle,#0f0d0c 0 1.5px,#1b1715 1.5px 3px);animation:spin 3.2s linear infinite}
+.disc .dgr:before{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--acc) center/cover;background-image:var(--dimg,none);box-shadow:0 0 0 4px #0b0908}
+.disc .dgr:after{content:"";position:absolute;inset:48.3%;border-radius:50%;background:#0b0908;box-shadow:0 0 0 2px rgba(220,220,220,.8)}
+.disc:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.26) 30deg,transparent 65deg,transparent 180deg,rgba(255,255,255,.2) 210deg,transparent 245deg);-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 34%);mask:radial-gradient(circle,transparent 0 33%,#000 34%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .saved-note{margin-top:16px;color:var(--muted);font-size:14px}
 .genbtn{display:flex;align-items:center;gap:10px;margin-top:26px;min-height:48px;padding:0 8px 0 18px;border-radius:999px;background:rgba(0,0,0,.22);font-weight:700;max-width:420px;width:100%}
@@ -85,7 +87,7 @@ main{position:relative;z-index:1}
       </div>
       <p class="saved-note">Clique na capa para ouvir a prévia. Suas escolhas ficam salvas neste navegador.</p>
     </div>
-    <div class="stage" aria-hidden="true"><div class="disc"></div><div class="sleeve" id="hsleeve"><img alt="" id="hA"><img alt="" id="hB"></div></div>
+    <div class="stage" aria-hidden="true"><div class="disc" id="hdisc"><div class="dgr"></div></div><div class="sleeve" id="hsleeve"><img alt="" id="hA"><img alt="" id="hB"></div></div>
   </div>
 </section>
 
@@ -148,9 +150,10 @@ main{position:relative;z-index:1}
 .o{min-height:44px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:800}.o:hover{background:rgba(255,255,255,.2)}.o.on{background:var(--acc);color:#1b1310}
 .cov{position:relative;display:block;width:100%;aspect-ratio:1;padding:0}
 .cov .vin{position:absolute;inset:4%;border-radius:50%;transition:transform .9s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.cov .rec{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 45%),repeating-radial-gradient(circle,#141010 0 2px,#221a17 2px 4px);animation:spin 2.6s linear infinite;animation-play-state:paused}
-.cov .rec:before{content:"";position:absolute;inset:33%;border-radius:50%;background:#2a201c center/cover;background-image:var(--img);box-shadow:0 0 0 3px rgba(0,0,0,.4)}
-.cov .rec:after{content:"";position:absolute;inset:48%;border-radius:50%;background:#000}
+.cov .rec{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 33%,#0d0b0a 33.5%,#0d0b0a 34.5%,transparent 35%),repeating-radial-gradient(circle,#0f0d0c 0 1.5px,#1b1715 1.5px 3px);animation:spin 2.6s linear infinite;animation-play-state:paused}
+.cov .rec:before{content:"";position:absolute;inset:32%;border-radius:50%;background:#2a201c center/cover;background-image:var(--img);box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+.cov .rec:after{content:"";position:absolute;inset:48%;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px rgba(220,220,220,.7)}
+.cov .vin:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.26) 30deg,transparent 65deg,transparent 180deg,rgba(255,255,255,.2) 210deg,transparent 245deg);-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 34%);mask:radial-gradient(circle,transparent 0 33%,#000 34%)}
 .cov .ph{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.35);background:var(--card)}
 .cov img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;opacity:0;box-shadow:0 22px 44px -8px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06);transition:opacity .4s}
 img.ld{opacity:1!important}
@@ -505,7 +508,7 @@ function mark(){document.querySelectorAll('.card').forEach(c=>{const i=+c.datase
 let homeT=null,hOn=0;
 function homeArt(){clearInterval(homeT);const pick=()=>{const pool=SONGS.filter(s=>s[5]);const s=pool[Math.floor(Math.random()*pool.length)];
     getMeta(s[5]).then(m=>{const u=m.big||m.cover;if(!u||!$('#home').classList.contains('on'))return;const imgs=[$('#hA'),$('#hB')];const nx=imgs[1-hOn];
-      nx.onload=()=>{nx.classList.add('on');imgs[hOn].classList.remove('on');hOn=1-hOn;setBg(SONGS.indexOf(s))};nx.src=u}).catch(()=>{})};
+      nx.onload=()=>{nx.classList.add('on');$('#hdisc').style.setProperty('--dimg',`url("${u}")`);imgs[hOn].classList.remove('on');hOn=1-hOn;setBg(SONGS.indexOf(s))};nx.src=u}).catch(()=>{})};
   pick();homeT=setInterval(pick,9000)}
 /* fundo com a capa da música que está tocando, desfocada */
 let bgOn=0,bgId=null;
@@ -580,13 +583,18 @@ function toggleGen(g){const avail=GROUPS.filter(([x])=>groupCount(x)>0).map(([x]
   try{localStorage.setItem(KEY+'.off',JSON.stringify([...offG]))}catch(e){}renderGen();updHome()}
 
 /* ---------- online (Supabase): votos, ranking e sugestões ---------- */
-const ONLINE={url:'',key:''}; /* cole aqui a Project URL e a anon public key do Supabase */
+const ONLINE={url:'https://nxqprxechaulhuivrpiz.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54cXByeGVjaGF1bGh1aXZycGl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzU3NTMsImV4cCI6MjExMjQxMTc1M30.sqof25UilQz76U2UA_HVJhI7e-pyui7z-Uxx4VCqKQw'}; /* cole aqui a Project URL e a anon public key do Supabase */
 const online=()=>!!(ONLINE.url&&ONLINE.key);
 const SID=(()=>{try{let v=localStorage.getItem(KEY+'.sid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem(KEY+'.sid',v)}return v}catch(e){return 'anon-'+Math.random()}})();
 const n2=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const skey=s=>n2(s[1])+'|'+n2(s[2]);
 async function api(path,opt={}){const r=await fetch(ONLINE.url.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:ONLINE.key,Authorization:'Bearer '+ONLINE.key,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('http '+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}
 function sendVote(i){if(!online())return;const s=SONGS[i];api('votes?on_conflict=session_id,year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({session_id:SID,year:s[0],song_key:skey(s)})}).then(()=>{countsAt=0;if(cur===s[0])showPct(s[0])}).catch(()=>{})}
+function syncAll(){if(!online())return;try{if(localStorage.getItem(KEY+'.synced')==='1')return}catch(e){}
+  const rows=Object.entries(picks).map(([y,i])=>SONGS[i]&&SONGS[i][0]===+y?{session_id:SID,year:+y,song_key:skey(SONGS[i])}:null).filter(Boolean);
+  if(!rows.length){try{localStorage.setItem(KEY+'.synced','1')}catch(e){}return}
+  api('votes?on_conflict=session_id,year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).then(()=>{try{localStorage.setItem(KEY+'.synced','1')}catch(e){}countsAt=0}).catch(()=>{})}
+setTimeout(syncAll,1500);
 let countsCache=null,countsAt=0;
 async function getCounts(){if(!online())return null;if(countsCache&&Date.now()-countsAt<45000)return countsCache;
   const rows=await api('vote_counts?select=year,song_key,n&limit=20000');const m={};(rows||[]).forEach(r=>{(m[r.year]=m[r.year]||{})[r.song_key]=r.n});countsCache=m;countsAt=Date.now();return m}
